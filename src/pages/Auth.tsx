@@ -39,6 +39,7 @@ export default function Auth() {
   
   // Signup form state
   const [signupName, setSignupName] = useState('');
+  const [signupCompany, setSignupCompany] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
 
@@ -91,7 +92,7 @@ export default function Auth() {
     }
 
     setIsSubmitting(true);
-    const { error } = await signUp(signupEmail, signupPassword, signupName);
+    const { error } = await signUp(signupEmail, signupPassword, signupName, signupCompany.trim() || undefined);
     
     if (error) {
       logError('Signup failed', error);
@@ -300,7 +301,7 @@ export default function Auth() {
               <TabsContent value="signup" className="space-y-4 mt-0">
                 <CardTitle className="text-lg sm:text-xl">Create an account</CardTitle>
                 <CardDescription className="text-sm">
-                  Register as a new staff member
+                  Create a business account, or join as staff (leave company empty)
                 </CardDescription>
                 <form onSubmit={handleSignup} className="space-y-4">
                   <div className="space-y-2">
@@ -317,6 +318,17 @@ export default function Auth() {
                         required
                       />
                     </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-company" className="text-sm">Company name (optional)</Label>
+                    <Input
+                      id="signup-company"
+                      type="text"
+                      placeholder="e.g. Sunset Villas"
+                      maxLength={100}
+                      value={signupCompany}
+                      onChange={(e) => setSignupCompany(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="text-sm">Email</Label>
