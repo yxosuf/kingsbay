@@ -22,6 +22,13 @@
       "when": 1792262479210,
       "tag": "0002_audit_logs_null_property_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792262499710,
+      "tag": "0003_shared_templates_write_guard",
+      "breakpoints": true
     }
   ]
 }
