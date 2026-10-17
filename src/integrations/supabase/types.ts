@@ -2581,6 +2581,10 @@ export type Database = {
         Args: { guest_id: string; guest_property_id: string }
         Returns: boolean
       }
+      can_reach_guest: {
+        Args: { g_id: string; g_property: string }
+        Returns: boolean
+      }
       can_reach_property: { Args: { prop: string }; Returns: boolean }
       check_booking_overlap: {
         Args: {
