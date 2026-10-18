@@ -7,6 +7,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { PropertyProvider } from "@/hooks/useProperty";
 import { UserSettingsProvider } from "@/hooks/useUserSettings";
 import { ThemeProvider } from "next-themes";
+import { GuestPortalProvider } from "@/hooks/useGuestPortal";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 // Lazy-loaded pages for code splitting
@@ -90,12 +91,19 @@ const App = () => (
                     <Route path="/housekeeping" element={<Housekeeping />} />
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/rate-calendar" element={<RateCalendar />} />
-                    <Route path="/guest/login" element={<GuestLogin />} />
-                    <Route path="/guest/register" element={<GuestRegister />} />
-                    <Route path="/guest/dashboard" element={<GuestDashboard />} />
-                    <Route path="/guest/book" element={<GuestBooking />} />
-                    <Route path="/guest/bookings/:id" element={<GuestBookingDetails />} />
-                    <Route path="/guest/reset-password" element={<GuestResetPassword />} />
+                    <Route path="/book/:slug" element={<GuestPortalProvider><GuestLogin /></GuestPortalProvider>} />
+                    <Route path="/book/:slug/login" element={<GuestPortalProvider><GuestLogin /></GuestPortalProvider>} />
+                    <Route path="/book/:slug/register" element={<GuestPortalProvider><GuestRegister /></GuestPortalProvider>} />
+                    <Route path="/book/:slug/dashboard" element={<GuestPortalProvider><GuestDashboard /></GuestPortalProvider>} />
+                    <Route path="/book/:slug/reserve" element={<GuestPortalProvider><GuestBooking /></GuestPortalProvider>} />
+                    <Route path="/book/:slug/bookings/:id" element={<GuestPortalProvider><GuestBookingDetails /></GuestPortalProvider>} />
+                    <Route path="/book/:slug/reset-password" element={<GuestPortalProvider><GuestResetPassword /></GuestPortalProvider>} />
+                    <Route path="/guest/login" element={<GuestPortalProvider><GuestLogin /></GuestPortalProvider>} />
+                    <Route path="/guest/register" element={<GuestPortalProvider><GuestRegister /></GuestPortalProvider>} />
+                    <Route path="/guest/dashboard" element={<GuestPortalProvider><GuestDashboard /></GuestPortalProvider>} />
+                    <Route path="/guest/book" element={<GuestPortalProvider><GuestBooking /></GuestPortalProvider>} />
+                    <Route path="/guest/bookings/:id" element={<GuestPortalProvider><GuestBookingDetails /></GuestPortalProvider>} />
+                    <Route path="/guest/reset-password" element={<GuestPortalProvider><GuestResetPassword /></GuestPortalProvider>} />
                     <Route path="/guest/checkin/:bookingId" element={<GuestCheckin />} />
                     <Route path="/platform" element={<Platform />} />
                     <Route path="*" element={<NotFound />} />

@@ -2,6 +2,7 @@ import { ReactNode, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Hotel, LogOut, User, CalendarDays } from 'lucide-react';
+import { useGuestPortal } from '@/hooks/useGuestPortal';
 import { Button } from '@/components/ui/button';
 
 interface GuestLayoutProps {
@@ -12,10 +13,11 @@ interface GuestLayoutProps {
 export function GuestLayout({ children, title }: GuestLayoutProps) {
   const { user, loading, isGuest, isAdmin, isManager, isFrontDesk, isViewer, signOut } = useAuth();
   const navigate = useNavigate();
+  const { organization, path } = useGuestPortal();
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate('/guest/login');
+      navigate(path('login'));
     }
     // If this is a staff user, redirect to staff dashboard
     if (!loading && user && (isAdmin || isManager || isFrontDesk || isViewer)) {
@@ -38,30 +40,30 @@ export function GuestLayout({ children, title }: GuestLayoutProps) {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/guest/login');
+    navigate(path('login'));
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-        <div className="max-w-5xl mx-auto flex items-center justify-between h-14 px-4">
-          <Link to="/guest/dashboard" className="flex items-center gap-2">
+        <div className="max-w-5xl mx-auto flex items-center justify-between min-h-14 py-3 px-4 flex-wrap gap-3">
+          <Link to={path("dashboard")} className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
               <Hotel className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-semibold text-foreground">King's Bay Villa</span>
+            <span className="font-semibold text-foreground break-words">{organization.name}</span>
           </Link>
 
           <nav className="flex items-center gap-1">
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/guest/dashboard">
+              <Link to={path("dashboard")}>
                 <User className="h-4 w-4 mr-1" />
                 Dashboard
               </Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/guest/book">
+              <Link to={path("reserve")}>
                 <CalendarDays className="h-4 w-4 mr-1" />
                 Book Now
               </Link>
@@ -86,7 +88,7 @@ export function GuestLayout({ children, title }: GuestLayoutProps) {
 
       {/* Footer */}
       <footer className="border-t border-border py-4 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} King's Bay Villa. All rights reserved.
+        © {new Date().getFullYear()} {organization.name} · Powered by Palma PMS
       </footer>
     </div>
   );

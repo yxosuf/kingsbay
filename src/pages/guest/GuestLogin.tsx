@@ -1,3 +1,4 @@
+import { useGuestPortal } from '@/hooks/useGuestPortal';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -16,6 +17,7 @@ const schema = z.object({
 
 export default function GuestLogin() {
   const navigate = useNavigate();
+  const { organization, guestId, path } = useGuestPortal();
   const { user, loading, isGuest, role, signIn } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [email, setEmail] = useState('');
@@ -23,13 +25,13 @@ export default function GuestLogin() {
 
   useEffect(() => {
     if (!loading && user) {
-      if (isGuest) {
-        navigate('/guest/dashboard');
+      if (guestId) {
+        navigate(path('dashboard'));
       } else if (role) {
         navigate('/');
       }
     }
-  }, [user, loading, isGuest, role, navigate]);
+  }, [user, loading, guestId, role, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +66,7 @@ export default function GuestLogin() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-primary-foreground mb-3">
             <Hotel className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Guest Portal</h1>
+          <h1 className="text-2xl font-bold text-foreground">{organization.name}</h1>
           <p className="text-sm text-muted-foreground">Sign in to manage your bookings</p>
         </div>
 
@@ -85,7 +87,7 @@ export default function GuestLogin() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
-                  <Link to="/guest/reset-password" className="text-xs text-primary underline">Forgot password?</Link>
+                  <Link to={path("reset-password")} className="text-xs text-primary underline">Forgot password?</Link>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -98,7 +100,7 @@ export default function GuestLogin() {
             </form>
             <p className="text-sm text-muted-foreground text-center mt-4">
               Don't have an account?{' '}
-              <Link to="/guest/register" className="text-primary underline">Register</Link>
+              <Link to={path("register")} className="text-primary underline">Register</Link>
             </p>
             <p className="text-xs text-muted-foreground text-center mt-2">
               <Link to="/auth" className="underline">Staff login →</Link>

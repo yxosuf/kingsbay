@@ -1,3 +1,4 @@
+import { useGuestPortal } from '@/hooks/useGuestPortal';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,6 +11,7 @@ import { toast } from 'sonner';
 
 export default function GuestResetPassword() {
   const navigate = useNavigate();
+  const { organization, guestId, path } = useGuestPortal();
   const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,7 +33,7 @@ export default function GuestResetPassword() {
     }
     setIsSubmitting(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/guest/reset-password`,
+      redirectTo: `${window.location.origin}${path("reset-password")}`,
     });
     if (error) {
       toast.error(error.message);
@@ -53,7 +55,7 @@ export default function GuestResetPassword() {
       toast.error(error.message);
     } else {
       toast.success('Password updated! Redirecting...');
-      setTimeout(() => navigate('/guest/login'), 1500);
+      setTimeout(() => navigate(path('login')), 1500);
     }
     setIsSubmitting(false);
   };
@@ -110,7 +112,7 @@ export default function GuestResetPassword() {
               </form>
             )}
             <p className="text-sm text-muted-foreground text-center mt-4">
-              <Link to="/guest/login" className="text-primary underline">Back to login</Link>
+              <Link to={path("login")} className="text-primary underline">Back to login</Link>
             </p>
           </CardContent>
         </Card>

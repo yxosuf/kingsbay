@@ -29,6 +29,13 @@
       "when": 1792262499710,
       "tag": "0003_shared_templates_write_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792304059421,
+      "tag": "0004_organization_guest_portals",
+      "breakpoints": true
     }
   ]
 }
