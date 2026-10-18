@@ -807,6 +807,7 @@ export type Database = {
           nationality: string | null
           nic_number: string | null
           notes: string | null
+          organization_id: string | null
           passport_number: string | null
           passport_photo_path: string | null
           passport_photo_uploaded_at: string | null
@@ -834,6 +835,7 @@ export type Database = {
           nationality?: string | null
           nic_number?: string | null
           notes?: string | null
+          organization_id?: string | null
           passport_number?: string | null
           passport_photo_path?: string | null
           passport_photo_uploaded_at?: string | null
@@ -861,6 +863,7 @@ export type Database = {
           nationality?: string | null
           nic_number?: string | null
           notes?: string | null
+          organization_id?: string | null
           passport_number?: string | null
           passport_photo_path?: string | null
           passport_photo_uploaded_at?: string | null
@@ -871,6 +874,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "guests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "guests_property_id_fkey"
             columns: ["property_id"]
@@ -2581,6 +2591,10 @@ export type Database = {
         Args: { guest_id: string; guest_property_id: string }
         Returns: boolean
       }
+      can_access_private_photo: {
+        Args: { p_bucket: string; p_path: string }
+        Returns: boolean
+      }
       can_reach_guest: {
         Args: { g_id: string; g_property: string }
         Returns: boolean
@@ -2608,6 +2622,19 @@ export type Database = {
       }
       current_org_id: { Args: never; Returns: string }
       current_org_ids: { Args: never; Returns: string[] }
+      guest_available_rooms: {
+        Args: { p_check_in: string; p_check_out: string; p_property: string }
+        Returns: {
+          description: string
+          id: string
+          max_guests: number
+          price: number
+          property_id: string
+          room_number: string
+          room_type: string
+        }[]
+      }
+      guest_has_organization: { Args: { org: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["staff_role"]
@@ -2624,6 +2651,7 @@ export type Database = {
       is_staff: { Args: never; Returns: boolean }
       is_viewer: { Args: never; Returns: boolean }
       is_write_staff: { Args: never; Returns: boolean }
+      join_guest_portal: { Args: { p_slug: string }; Returns: string }
       org_has_plan: {
         Args: {
           min_plan: Database["public"]["Enums"]["plan_tier"]
@@ -2663,6 +2691,14 @@ export type Database = {
         Returns: undefined
       }
       property_org: { Args: { prop: string }; Returns: string }
+      resolve_guest_portal: {
+        Args: { p_slug: string }
+        Returns: {
+          id: string
+          name: string
+          slug: string
+        }[]
+      }
       shares_org_with: { Args: { other_user: string }; Returns: boolean }
       user_has_notification_access: {
         Args: {
