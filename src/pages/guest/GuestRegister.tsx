@@ -1,3 +1,4 @@
+import { useGuestPortal } from '@/hooks/useGuestPortal';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,6 +21,7 @@ const schema = z.object({
 
 export default function GuestRegister() {
   const navigate = useNavigate();
+  const { organization, guestId, path } = useGuestPortal();
   const { user, loading, isGuest } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [firstName, setFirstName] = useState('');
@@ -29,10 +31,10 @@ export default function GuestRegister() {
   const [password, setPassword] = useState('');
 
   useEffect(() => {
-    if (!loading && user && isGuest) {
-      navigate('/guest/dashboard');
+    if (!loading && user && guestId) {
+      navigate(path('dashboard'));
     }
-  }, [user, loading, isGuest, navigate]);
+  }, [user, loading, guestId, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,11 +51,12 @@ export default function GuestRegister() {
       email: email.trim(),
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/guest/login`,
+        emailRedirectTo: `${window.location.origin}${path("login")}`,
         data: {
           full_name: fullName,
           phone: phone.trim() || undefined,
           user_type: 'guest',
+          portal_slug: organization.slug,
         },
       },
     });
@@ -82,7 +85,7 @@ export default function GuestRegister() {
             <Hotel className="w-7 h-7" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">Create Guest Account</h1>
-          <p className="text-sm text-muted-foreground">Book your stay at King's Bay Villa</p>
+          <p className="text-sm text-muted-foreground">Book your stay with {organization.name}</p>
         </div>
 
         <Card className="border-border/50 shadow-lg">
@@ -132,7 +135,7 @@ export default function GuestRegister() {
             </form>
             <p className="text-sm text-muted-foreground text-center mt-4">
               Already have an account?{' '}
-              <Link to="/guest/login" className="text-primary underline">Sign in</Link>
+              <Link to={path("login")} className="text-primary underline">Sign in</Link>
             </p>
             <p className="text-xs text-muted-foreground text-center mt-2">
               <Link to="/auth" className="underline">Staff login →</Link>

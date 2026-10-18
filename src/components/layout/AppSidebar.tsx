@@ -150,10 +150,10 @@ export function AppSidebar() {
           {(!collapsed || isMobile) && (
             <div className="flex flex-col min-w-0">
               <span className="font-semibold text-sidebar-foreground truncate">
-                {selectedProperty?.name || "King's Bay"}
+                Palma PMS
               </span>
               <span className="text-xs text-sidebar-foreground/60 capitalize">
-                {selectedProperty?.property_type || 'Villa'}
+                {selectedProperty?.name || 'Property Management'}
               </span>
             </div>
           )}

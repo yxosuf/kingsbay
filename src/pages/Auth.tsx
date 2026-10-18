@@ -169,7 +169,7 @@ export default function Auth() {
                 Back to Sign In
               </Button>
               <p className="text-xs text-muted-foreground text-center">
-                Note: New accounts require admin approval after verification.
+                Business owners can create their company after verification. Staff need an invitation.
               </p>
             </CardContent>
           </Card>
@@ -200,7 +200,7 @@ export default function Auth() {
                     <Input
                       id="forgot-email"
                       type="email"
-                      placeholder="staff@kingsbay.com"
+                      placeholder="you@yourbusiness.com"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       className="pl-10"
@@ -230,8 +230,8 @@ export default function Auth() {
           <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary text-primary-foreground mb-3 sm:mb-4">
             <Hotel className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">King's Bay Villa</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">Hotel Management System</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Palma PMS</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">Property Management</p>
         </div>
 
         {/* Auth Card */}
@@ -259,7 +259,7 @@ export default function Auth() {
                       <Input
                         id="login-email"
                         type="email"
-                        placeholder="staff@kingsbay.com"
+                        placeholder="you@yourbusiness.com"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
                         className="pl-10"
@@ -337,7 +337,7 @@ export default function Auth() {
                       <Input
                         id="signup-email"
                         type="email"
-                        placeholder="staff@kingsbay.com"
+                        placeholder="you@yourbusiness.com"
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
                         className="pl-10"
@@ -366,7 +366,7 @@ export default function Auth() {
                   </Button>
                 </form>
                 <p className="text-xs text-muted-foreground text-center">
-                  Note: New accounts require admin approval to access the system.
+                  Your company manages its own properties and staff.
                 </p>
                 <p className="text-xs text-muted-foreground text-center mt-2">
                   <a href="/guest/login" className="text-primary underline">Guest portal →</a>

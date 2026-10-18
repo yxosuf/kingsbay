@@ -1,3 +1,4 @@
+import { useGuestPortal } from '@/hooks/useGuestPortal';
 import { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -31,6 +32,7 @@ interface GuestAddServiceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   bookingId: string;
+  propertyId: string;
   onSuccess: () => void;
 }
 
@@ -45,8 +47,10 @@ export function GuestAddServiceDialog({
   open,
   onOpenChange,
   bookingId,
+  propertyId,
   onSuccess,
 }: GuestAddServiceDialogProps) {
+  const { organization } = useGuestPortal();
   const [services, setServices] = useState<Service[]>([]);
   const [selectedServiceId, setSelectedServiceId] = useState('');
   const [quantity, setQuantity] = useState('1');
@@ -60,6 +64,7 @@ export function GuestAddServiceDialog({
         .from('services')
         .select('id, name, price, category')
         .eq('is_active', true)
+        .or(`organization_id.eq.${organization.id},organization_id.is.null`)
         .order('category')
         .order('name')
         .then(({ data }) => {
@@ -67,7 +72,7 @@ export function GuestAddServiceDialog({
           setLoading(false);
         });
     }
-  }, [open]);
+  }, [open, organization.id]);
 
   const selectedService = services.find((s) => s.id === selectedServiceId);
   const qty = parseInt(quantity) || 0;
@@ -89,6 +94,7 @@ export function GuestAddServiceDialog({
     try {
       const { error } = await supabase.from('guest_services').insert({
         booking_id: bookingId,
+        property_id: propertyId,
         service_id: selectedService.id,
         quantity: qty,
         unit_price: selectedService.price,

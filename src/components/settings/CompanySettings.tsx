@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock, Copy, ExternalLink } from 'lucide-react';
 
 const FEATURE_LABEL: Record<keyof typeof FEATURE_PLAN, string> = {
   ical_sync: 'Calendar (iCal) sync',
@@ -58,6 +58,17 @@ export function CompanySettings() {
             <div className="flex gap-2">
               <Input id="org-name" value={name} onChange={(e) => setName(e.target.value)} disabled={!isAdmin} maxLength={100} />
               {isAdmin && <Button onClick={save} disabled={saving || name.trim().length < 2}>Save</Button>}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="guest-link">Guest booking link</Label>
+            <div className="flex gap-2">
+              <Input id="guest-link" readOnly value={`${window.location.origin}/book/${organization.slug}`} />
+              <Button variant="outline" size="icon" aria-label="Copy guest booking link" onClick={async () => {
+                try { await navigator.clipboard.writeText(`${window.location.origin}/book/${organization.slug}`); toast.success('Booking link copied'); }
+                catch { toast.error('Could not copy the link'); }
+              }}><Copy className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" aria-label="Open guest booking link" asChild><a href={`/book/${organization.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" /></a></Button>
             </div>
           </div>
           <div className="flex flex-wrap gap-6 text-sm">

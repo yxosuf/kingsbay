@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useGuestPortal } from '@/hooks/useGuestPortal';
+import { parseLocalDate } from '@/lib/dateUtils';
 import { supabase } from '@/integrations/supabase/client';
 import { GuestLayout } from '@/components/guest/GuestLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, MapPin, BedDouble, CalendarDays, Users, Plus, UtensilsCrossed } from 'lucide-react';
-import { format, parseISO, differenceInDays } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import { GuestAddServiceDialog } from '@/components/guest/GuestAddServiceDialog';
 
 interface GuestService {
@@ -22,7 +23,7 @@ interface GuestService {
 
 export default function GuestBookingDetails() {
   const { id } = useParams<{ id: string }>();
-  const { guestId } = useAuth();
+  const { guestId, path } = useGuestPortal();
   const [booking, setBooking] = useState<any>(null);
   const [services, setServices] = useState<GuestService[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,6 +37,7 @@ export default function GuestBookingDetails() {
   }, [id, guestId]);
 
   const fetchBooking = async () => {
+    if (!id || !guestId) return;
     const { data } = await supabase
       .from('bookings')
       .select(`
@@ -44,8 +46,8 @@ export default function GuestBookingDetails() {
         property:properties(name, location, address),
         rate_plan:rate_plans(name, is_refundable)
       `)
-      .eq('id', id!)
-      .eq('guest_id', guestId!)
+      .eq('id', id)
+      .eq('guest_id', guestId)
       .single();
 
     if (data) {
@@ -60,10 +62,11 @@ export default function GuestBookingDetails() {
   };
 
   const fetchServices = async () => {
+    if (!id || !guestId) return;
     const { data } = await supabase
       .from('guest_services')
       .select('id, quantity, unit_price, total_price, service_date, notes, service:services(name, category)')
-      .eq('booking_id', id!)
+      .eq('booking_id', id)
       .order('created_at', { ascending: false });
 
     if (data) {
@@ -94,18 +97,18 @@ export default function GuestBookingDetails() {
       <GuestLayout title="Booking Not Found">
         <p className="text-muted-foreground">This booking could not be found.</p>
         <Button variant="outline" asChild className="mt-4">
-          <Link to="/guest/dashboard"><ArrowLeft className="h-4 w-4 mr-2" /> Back to Dashboard</Link>
+          <Link to={path("dashboard")}><ArrowLeft className="h-4 w-4 mr-2" /> Back to Dashboard</Link>
         </Button>
       </GuestLayout>
     );
   }
 
-  const nights = differenceInDays(parseISO(booking.check_out), parseISO(booking.check_in));
+  const nights = differenceInDays(parseLocalDate(booking.check_out), parseLocalDate(booking.check_in));
 
   return (
     <GuestLayout title="Booking Details">
       <Button variant="ghost" size="sm" asChild className="mb-4">
-        <Link to="/guest/dashboard"><ArrowLeft className="h-4 w-4 mr-1" /> Back</Link>
+        <Link to={path("dashboard")}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Link>
       </Button>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -122,7 +125,7 @@ export default function GuestBookingDetails() {
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-muted-foreground" />
-              <span>{format(parseISO(booking.check_in), 'EEEE, MMM d, yyyy')} → {format(parseISO(booking.check_out), 'EEEE, MMM d, yyyy')}</span>
+              <span>{format(parseLocalDate(booking.check_in), 'EEEE, MMM d, yyyy')} → {format(parseLocalDate(booking.check_out), 'EEEE, MMM d, yyyy')}</span>
             </div>
             <div className="flex items-center gap-2">
               <BedDouble className="h-4 w-4 text-muted-foreground" />
@@ -241,7 +244,8 @@ export default function GuestBookingDetails() {
       <GuestAddServiceDialog
         open={addServiceOpen}
         onOpenChange={setAddServiceOpen}
-        bookingId={id!}
+        bookingId={booking.id}
+        propertyId={booking.property_id}
         onSuccess={fetchServices}
       />
     </GuestLayout>

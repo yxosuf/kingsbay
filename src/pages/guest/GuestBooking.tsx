@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useGuestPortal } from '@/hooks/useGuestPortal';
 import { supabase } from '@/integrations/supabase/client';
 import { GuestLayout } from '@/components/guest/GuestLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,7 +28,7 @@ interface AvailableRoom {
 
 export default function GuestBooking() {
   const navigate = useNavigate();
-  const { guestId } = useAuth();
+  const { guestId, organization, path } = useGuestPortal();
   
   // Step state
   const [step, setStep] = useState(1);
@@ -61,13 +61,13 @@ export default function GuestBooking() {
 
   // Load properties on mount
   useEffect(() => {
-    supabase.from('properties').select('id, name').eq('is_active', true).then(({ data }) => {
+    supabase.from('properties').select('id, name').eq('is_active', true).eq('organization_id', organization.id).then(({ data }) => {
       if (data) {
         setProperties(data);
         if (data.length === 1) setSelectedPropertyId(data[0].id);
       }
     });
-  }, []);
+  }, [organization.id]);
 
   // Set default dates
   useEffect(() => {
@@ -90,48 +90,15 @@ export default function GuestBooking() {
     }
 
     setLoadingRooms(true);
-    // Get all rooms for property
-    const { data: allRooms } = await supabase
-      .from('rooms')
-      .select('id, room_number, room_type, price, max_guests, description, property_id')
-      .eq('property_id', selectedPropertyId)
-      .neq('status', 'maintenance');
-
-    if (!allRooms || allRooms.length === 0) {
-      setRooms([]);
+    const { data: available, error } = await supabase.rpc('guest_available_rooms', {
+      p_property: selectedPropertyId, p_check_in: checkIn, p_check_out: checkOut,
+    });
+    if (error) {
+      toast.error(error.message);
       setLoadingRooms(false);
       return;
     }
-
-    // Get bookings that conflict with selected dates [check_in, check_out)
-    const { data: conflicting } = await supabase
-      .from('bookings')
-      .select('room_id')
-      .eq('property_id', selectedPropertyId)
-      .in('status', ['confirmed', 'checked_in', 'pending', 'needs_review'])
-      .lt('check_in', checkOut)
-      .gt('check_out', checkIn);
-
-    const bookedRoomIds = new Set(conflicting?.map(b => b.room_id) || []);
-
-    // Get blocked rooms
-    const dates = eachDayOfInterval({ 
-      start: parseLocalDate(checkIn), 
-      end: new Date(parseLocalDate(checkOut).getTime() - 86400000) 
-    });
-    const dateStrings = dates.map(d => toDateString(d));
-
-    const { data: blocked } = await supabase
-      .from('room_availability')
-      .select('room_id')
-      .in('room_id', allRooms.map(r => r.id))
-      .eq('is_available', false)
-      .in('date', dateStrings);
-
-    const blockedRoomIds = new Set(blocked?.map(b => b.room_id) || []);
-
-    const available = allRooms.filter(r => !bookedRoomIds.has(r.id) && !blockedRoomIds.has(r.id));
-    setRooms(available);
+    setRooms(available || []);
     setLoadingRooms(false);
     setStep(2);
   };
@@ -270,7 +237,7 @@ export default function GuestBooking() {
     }
 
     toast.success('Booking confirmed!');
-    navigate(`/guest/bookings/${data?.id}`);
+    navigate(path(`bookings/${data?.id}`));
     setIsSubmitting(false);
   };
 
@@ -280,7 +247,7 @@ export default function GuestBooking() {
     <GuestLayout title="Book a Room">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Step indicators */}
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
           {['Dates', 'Room', 'Rate & Discount', 'Confirm'].map((label, i) => (
             <div key={i} className="flex items-center gap-1">
               <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium ${
@@ -342,14 +309,15 @@ export default function GuestBooking() {
                 <p className="text-muted-foreground">No rooms available for these dates. Try different dates.</p>
               ) : (
                 rooms.map(room => (
-                  <button
+                  <Button
+                    variant="outline"
                     key={room.id}
                     onClick={() => { setSelectedRoom(room); setStep(3); }}
-                    className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                    className={`w-full h-auto whitespace-normal text-left p-3 rounded-lg border transition-colors ${
                       selectedRoom?.id === room.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'
                     }`}
                   >
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap gap-3 justify-between items-center w-full">
                       <div>
                         <p className="font-medium">Room {room.room_number}</p>
                         <p className="text-sm text-muted-foreground capitalize">{room.room_type}{room.max_guests ? ` • Up to ${room.max_guests} guests` : ''}</p>
@@ -357,7 +325,7 @@ export default function GuestBooking() {
                       </div>
                       <span className="text-sm font-medium">from LKR {room.price.toLocaleString()}/night</span>
                     </div>
-                  </button>
+                  </Button>
                 ))
               )}
               <Button variant="outline" onClick={() => setStep(1)}>← Back to Dates</Button>

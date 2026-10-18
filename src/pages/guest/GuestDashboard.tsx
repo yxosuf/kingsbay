@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useGuestPortal } from '@/hooks/useGuestPortal';
+import { parseLocalDate, toDateString } from '@/lib/dateUtils';
 import { supabase } from '@/integrations/supabase/client';
 import { GuestLayout } from '@/components/guest/GuestLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CalendarDays, MapPin, Pencil, Save } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getBookingStatusVariant, getBookingStatusLabel } from '@/lib/bookingStatus';
 import { GuestPassportUpload } from '@/components/guest/GuestPassportUpload';
@@ -33,7 +34,7 @@ interface GuestProfile {
 }
 
 export default function GuestDashboard() {
-  const { user, guestId } = useAuth();
+  const { guestId, organization, path } = useGuestPortal();
   const [bookings, setBookings] = useState<GuestBooking[]>([]);
   const [profile, setProfile] = useState<GuestProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,6 +61,7 @@ export default function GuestDashboard() {
         .from('guests')
         .select('id, name, email, phone, passport_photo_path')
         .eq('id', guestId)
+        .eq('organization_id', organization.id)
         .single(),
     ]);
 
@@ -94,7 +96,7 @@ export default function GuestDashboard() {
     }
   };
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toDateString(new Date());
   const upcoming = bookings.filter(b => b.check_in >= today && !['cancelled', 'checked_out', 'no_show'].includes(b.status));
   const past = bookings.filter(b => b.check_in < today || ['checked_out', 'cancelled', 'no_show'].includes(b.status));
 
@@ -150,7 +152,7 @@ export default function GuestDashboard() {
 
           {/* Passport Upload */}
           {guestId && (
-            <GuestPassportUpload guestId={guestId} existingPhotoUrl={null} />
+            <GuestPassportUpload key={guestId} guestId={guestId} existingPhotoUrl={null} />
           )}
 
           {/* Book Now CTA */}
@@ -161,7 +163,7 @@ export default function GuestDashboard() {
                 <p className="text-sm text-muted-foreground">Browse available rooms and rates</p>
               </div>
               <Button asChild>
-                <Link to="/guest/book">
+                <Link to={path("reserve")}>
                   <CalendarDays className="h-4 w-4 mr-2" /> Book Now
                 </Link>
               </Button>
@@ -176,13 +178,13 @@ export default function GuestDashboard() {
             ) : (
               <div className="space-y-3">
                 {upcoming.map(b => (
-                  <Link key={b.id} to={`/guest/bookings/${b.id}`}>
+                  <Link key={b.id} to={path(`bookings/${b.id}`)}>
                     <Card className="hover:border-primary/40 transition-colors">
                       <CardContent className="flex items-center justify-between py-3">
                         <div className="flex items-center gap-4">
                           <div>
                             <p className="font-medium text-sm">
-                              {format(parseISO(b.check_in), 'MMM d')} – {format(parseISO(b.check_out), 'MMM d, yyyy')}
+                              {format(parseLocalDate(b.check_in), 'MMM d')} – {format(parseLocalDate(b.check_out), 'MMM d, yyyy')}
                             </p>
                             <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                               {b.property && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{b.property.name}</span>}
@@ -208,12 +210,12 @@ export default function GuestDashboard() {
               <h2 className="text-lg font-semibold text-foreground mb-3">Booking History</h2>
               <div className="space-y-2">
                 {past.map(b => (
-                  <Link key={b.id} to={`/guest/bookings/${b.id}`}>
+                  <Link key={b.id} to={path(`bookings/${b.id}`)}>
                     <Card className="opacity-80 hover:opacity-100 transition-opacity">
                       <CardContent className="flex items-center justify-between py-3">
                         <div>
                           <p className="text-sm">
-                            {format(parseISO(b.check_in), 'MMM d')} – {format(parseISO(b.check_out), 'MMM d, yyyy')}
+                            {format(parseLocalDate(b.check_in), 'MMM d')} – {format(parseLocalDate(b.check_out), 'MMM d, yyyy')}
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
                             {b.property?.name} {b.room && `• Room ${b.room.room_number}`}

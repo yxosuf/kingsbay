@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "King's Bay PMS",
-        short_name: "KingsBay",
+        name: "Palma PMS",
+        short_name: "Palma",
         display: "standalone",
         theme_color: "#1a0a00",
         background_color: "#f5f0eb",

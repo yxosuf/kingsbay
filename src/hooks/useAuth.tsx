@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const [{ data: roleData }, { data: profileData }, { data: guestData }] = await Promise.all([
         supabase.from('organization_members').select('role').eq('user_id', userId).eq('status', 'active').maybeSingle(),
         supabase.from('profiles').select('full_name, email').eq('id', userId).single(),
-        supabase.from('guests').select('id').eq('auth_user_id', userId).maybeSingle(),
+        supabase.from('guests').select('id').eq('auth_user_id', userId).limit(1).maybeSingle(),
       ]);
 
       if (roleData) {
