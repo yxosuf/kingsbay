@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,6 +14,17 @@ export function GuestPassportUpload({ guestId, existingPhotoUrl }: GuestPassport
   const [uploading, setUploading] = useState(false);
   const [photoUrl, setPhotoUrl] = useState<string | null>(existingPhotoUrl || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    setPhotoUrl(null);
+    supabase.from('guests').select('passport_photo_path').eq('id', guestId).single().then(async ({ data }) => {
+      if (!data?.passport_photo_path) return;
+      const { data: signed } = await supabase.storage.from('passports').createSignedUrl(data.passport_photo_path, 300);
+      if (active) setPhotoUrl(signed?.signedUrl ?? null);
+    });
+    return () => { active = false; };
+  }, [guestId]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

@@ -36,6 +36,20 @@
       "when": 1792304059421,
       "tag": "0004_organization_guest_portals",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792417207950,
+      "tag": "0005_guest_booking_authoritative_quote",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792417322348,
+      "tag": "0006_guest_quote_optional_records",
+      "breakpoints": true
     }
   ]
 }

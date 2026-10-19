@@ -41,7 +41,7 @@ export function GuestPortalProvider({ children }: { children: ReactNode }) {
   if (!portal.data || portal.error || guest.error) {
     return <div className="min-h-screen grid place-items-center bg-background p-6"><div className="text-center space-y-4"><h1 className="text-xl font-semibold">Guest portal unavailable</h1><Button variant="outline" onClick={() => { portal.refetch(); guest.refetch(); }}>Try again</Button></div></div>;
   }
-  return <Context.Provider value={{ organization: portal.data, guestId: guest.data ?? null, path: (destination) => guestPortalPath(slug, destination) }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ organization: portal.data, guestId: guest.data ?? null, path: (destination) => guestPortalPath(slug, destination) }}><div key={`${portal.data.id}:${user?.id ?? 'public'}`}>{children}</div></Context.Provider>;
 }
 
 export function useGuestPortal() {

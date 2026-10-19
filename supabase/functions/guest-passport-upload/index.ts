@@ -36,29 +36,29 @@ Deno.serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey)
 
-    // Verify user is a guest with a linked guest record
+    const formData = await req.formData()
+    const file = formData.get('file') as File | null
+    const guestId = formData.get('guest_id') as string | null
+    if (!file || !guestId) {
+      return new Response(JSON.stringify({ error: 'Missing file or guest_id' }), { status: 400, headers: corsHeaders })
+    }
+
+    // Resolve the exact company-specific profile, not the first profile for this login.
     const { data: guestData, error: guestError } = await adminClient
       .from('guests')
-      .select('id')
+      .select('id, organization_id, property_id')
+      .eq('id', guestId)
       .eq('auth_user_id', user.id)
+      .is('deleted_at', null)
       .maybeSingle()
 
     if (guestError || !guestData) {
       return new Response(JSON.stringify({ error: 'Guest profile not found' }), { status: 403, headers: corsHeaders })
     }
 
-    // Parse form data
-    const formData = await req.formData()
-    const file = formData.get('file') as File | null
-    const guestId = formData.get('guest_id') as string | null
-
-    if (!file || !guestId) {
-      return new Response(JSON.stringify({ error: 'Missing file or guest_id' }), { status: 400, headers: corsHeaders })
-    }
-
-    // Guest can only upload for themselves
-    if (guestId !== guestData.id) {
-      return new Response(JSON.stringify({ error: 'You can only upload your own passport photo' }), { status: 403, headers: corsHeaders })
+    const { data: organization } = await adminClient.from('organizations').select('status').eq('id', guestData.organization_id).maybeSingle()
+    if (!organization || organization.status !== 'active') {
+      return new Response(JSON.stringify({ error: 'Guest portal unavailable' }), { status: 403, headers: corsHeaders })
     }
 
     // File size check - max 5MB
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
     // Upload to passports bucket
     const ext = mime === 'image/png' ? 'png' : 'jpg'
     const fileId = crypto.randomUUID()
-    const storagePath = `guest-uploads/${guestId}/${fileId}.${ext}`
+    const storagePath = `${guestData.organization_id}/guest-uploads/${guestId}/${fileId}.${ext}`
 
     const { error: uploadError } = await adminClient.storage
       .from('passports')
@@ -104,13 +104,18 @@ Deno.serve(async (req) => {
       .is('deleted_at', null)
 
     // Insert new record
-    await adminClient.from('passport_photos').insert({
+    const { error: recordError } = await adminClient.from('passport_photos').insert({
       guest_id: guestId,
+      property_id: guestData.property_id,
       uploaded_by: user.id,
       storage_path: storagePath,
       file_size: file.size,
       mime_type: mime,
     })
+    if (recordError) {
+      await adminClient.storage.from('passports').remove([storagePath])
+      return new Response(JSON.stringify({ error: 'Failed to save passport photo' }), { status: 500, headers: corsHeaders })
+    }
 
     // Update guest record
     await adminClient
