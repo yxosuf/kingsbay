@@ -7,3 +7,4 @@
 - Guest portals resolve an active organization by URL slug; one auth login has separate guest rows keyed by organization, and portal queries use that row. Why: guests can visit multiple businesses without sharing their profiles or booking history.
 - Guest booking availability and quotes are database functions, and insert triggers enforce company matching, authoritative prices and discount usage. Why: client-supplied prices and own-booking visibility cannot safely determine inventory or totals.
 - Private passport access is authorized through the photo's guest organization; guest uploads use organization-prefixed paths. Why: private buckets alone do not isolate companies.
+- Do not cache authenticated database responses in the service worker; remount guest screens when the portal or login changes. Why: old cached responses or screen state can expose another company's data.
