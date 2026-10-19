@@ -2635,6 +2635,19 @@ export type Database = {
         }[]
       }
       guest_has_organization: { Args: { org: string }; Returns: boolean }
+      guest_stay_quote: {
+        Args: {
+          p_adults: number
+          p_check_in: string
+          p_check_out: string
+          p_children: number
+          p_discount?: string
+          p_guest: string
+          p_rate_plan?: string
+          p_room: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["staff_role"]
