@@ -11,9 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { CalendarDays, BedDouble, Tag, Check } from 'lucide-react';
-import { format, addDays, differenceInDays, eachDayOfInterval } from 'date-fns';
+import { format, addDays, differenceInDays } from 'date-fns';
 import { toast } from 'sonner';
-import { calculateStayTotal, type RatePlan } from '@/lib/rateEngine';
+import { type RatePlan, type StayTotal } from '@/lib/rateEngine';
 import { parseLocalDate, toDateString } from '@/lib/dateUtils';
 
 interface AvailableRoom {
@@ -131,34 +131,20 @@ export default function GuestBooking() {
   }, [selectedRatePlanId, selectedRoom, checkIn, checkOut, numAdults, numChildren, discountApplied]);
 
   const calculatePrice = async () => {
-    if (!selectedRoom || !checkIn || !checkOut) return;
+    if (!guestId || !selectedRoom || !checkIn || !checkOut) return;
     setLoadingPrice(true);
+    setTotalAmount(0);
 
     try {
-      const totalGuests = numAdults + numChildren;
-      
-      const result = await calculateStayTotal(
-        selectedPropertyId,
-        selectedRoom.room_type,
-        selectedRoom.price,
-        checkIn,
-        checkOut,
-        selectedRatePlanId || null,
-        totalGuests,
-        discountCode.trim().toUpperCase() || null,
-      );
-
-      let finalTotal = result.total;
-      if (discountApplied) {
-        if (discountApplied.type === 'percent') {
-          finalTotal = result.subtotal * (1 - discountApplied.value / 100);
-        } else {
-          finalTotal = Math.max(0, result.subtotal - discountApplied.value);
-        }
-      }
-
+      const { data, error } = await supabase.rpc('guest_stay_quote', {
+        p_guest: guestId, p_room: selectedRoom.id, p_check_in: checkIn, p_check_out: checkOut,
+        p_adults: numAdults, p_children: numChildren, p_rate_plan: selectedRatePlanId || undefined,
+        p_discount: discountApplied ? discountCode.trim().toUpperCase() : undefined,
+      });
+      if (error) throw error;
+      const result = data as unknown as StayTotal;
       setPriceBreakdown(result);
-      setTotalAmount(Math.round(finalTotal));
+      setTotalAmount(result.total);
     } catch (err) {
       console.error('Price calculation error:', err);
       toast.error('Failed to calculate price');
@@ -208,7 +194,7 @@ export default function GuestBooking() {
       total_amount: totalAmount,
       rate_plan_id: selectedRatePlanId || null,
       discount_code_id: discountApplied?.id || null,
-      discount_amount: discountApplied ? (priceBreakdown?.totalAmount || 0) - totalAmount : 0,
+      discount_amount: priceBreakdown?.discount || 0,
       special_requests: specialRequests.trim() || null,
       price_breakdown: priceBreakdown,
     }).select('id').single();
@@ -217,14 +203,6 @@ export default function GuestBooking() {
       toast.error(error.message || 'Failed to create booking');
       setIsSubmitting(false);
       return;
-    }
-
-    // Record discount usage
-    if (discountApplied && data) {
-      await supabase.from('discount_code_usages').insert({
-        discount_code_id: discountApplied.id,
-        booking_id: data.id,
-      });
     }
 
     // Send confirmation email
@@ -391,7 +369,7 @@ export default function GuestBooking() {
 
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep(2)}>← Back</Button>
-                <Button onClick={() => setStep(4)} disabled={!totalAmount} className="flex-1">Continue to Confirm</Button>
+                <Button onClick={() => setStep(4)} disabled={loadingPrice || !totalAmount} className="flex-1">Continue to Confirm</Button>
               </div>
             </CardContent>
           </Card>
