@@ -63,6 +63,18 @@ beforeAll(async () => {
   const hardening = 'drizzle/migrations/0007_booking_overlap_and_passport_hardening.sql';
   for (const name of ['prevent_booking_overlap', 'check_booking_overlap', 'consume_passport_upload']) await db.exec(loadFunction(hardening, name));
   await db.exec(`CREATE TRIGGER prevent_overlap BEFORE INSERT OR UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION prevent_booking_overlap()`);
+  await db.exec(`
+    CREATE ROLE authenticated;
+    GRANT USAGE ON SCHEMA public,auth TO authenticated;
+    GRANT SELECT,INSERT,UPDATE,DELETE ON bookings TO authenticated;
+    CREATE FUNCTION public.is_write_staff() RETURNS boolean LANGUAGE sql AS $$ SELECT public.is_staff() AND current_setting('test.role',true) IN ('admin','manager','front_desk') $$;
+    ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY "Staff can view all bookings" ON bookings FOR SELECT TO authenticated USING(public.is_staff());
+    CREATE POLICY "Staff can insert bookings" ON bookings FOR INSERT TO authenticated WITH CHECK(public.is_write_staff());
+    CREATE POLICY "Staff can update bookings" ON bookings FOR UPDATE TO authenticated USING(public.is_write_staff());
+    CREATE POLICY "Only Admin can delete bookings" ON bookings FOR DELETE TO authenticated USING(public.is_admin());
+    CREATE POLICY "Company isolation" ON bookings AS RESTRICTIVE FOR ALL TO authenticated USING(public.can_reach_property(property_id)) WITH CHECK(public.can_reach_property(property_id));
+  `);
 }, 30000);
 afterAll(async () => { await db.close(); });
 
@@ -109,5 +121,14 @@ describe('real PostgreSQL guest booking rules', () => {
     const results: boolean[] = [];
     for (let i = 0; i < 4; i++) results.push((await db.query<{ allowed: boolean }>(`SELECT consume_passport_upload('${user}') allowed`)).rows[0].allowed);
     expect(results).toEqual([true, true, true, false]);
+  });
+  it('viewers can read but cannot create, edit or delete bookings', async () => {
+    await db.exec(`INSERT INTO bookings(property_id,room_id,check_in,check_out,status) VALUES('${property}','${room}','2027-03-01','2027-03-03','confirmed'); SET test.staff='true'; SET test.role='viewer'; SET ROLE authenticated`);
+    try {
+      expect((await db.query(`SELECT * FROM bookings WHERE property_id='${property}'`)).rows).toHaveLength(1);
+      await expect(db.exec(`INSERT INTO bookings(property_id,room_id,check_in,check_out,status) VALUES('${property}','${room}','2027-03-04','2027-03-05','confirmed')`)).rejects.toThrow('row-level security');
+      expect((await db.query(`UPDATE bookings SET status='cancelled' WHERE property_id='${property}' RETURNING id`)).rows).toHaveLength(0);
+      expect((await db.query(`DELETE FROM bookings WHERE property_id='${property}' RETURNING id`)).rows).toHaveLength(0);
+    } finally { await db.exec(`RESET ROLE; SET test.role='guest'; SET test.staff='false'`); }
   });
 });
