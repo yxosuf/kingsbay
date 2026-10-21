@@ -20,7 +20,7 @@ const loadFunction = (file: string, name: string) => {
 beforeAll(async () => {
   await db.exec(`
     CREATE SCHEMA auth;
-    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.user',true),'')::uuid $$;
+    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.actor',true),'')::uuid $$;
     CREATE FUNCTION public.is_staff() RETURNS boolean LANGUAGE sql AS $$ SELECT current_setting('test.staff',true)='true' $$;
     CREATE FUNCTION public.is_guest() RETURNS boolean LANGUAGE sql AS $$ SELECT NOT public.is_staff() $$;
     CREATE FUNCTION public.is_org_member(org uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT public.is_staff() AND org=nullif(current_setting('test.org',true),'')::uuid $$;
@@ -49,7 +49,7 @@ beforeAll(async () => {
     INSERT INTO properties VALUES('${property}','${orgA}',true);
     INSERT INTO rooms VALUES('${room}','${property}','101','villa',1000,3,NULL,'available');
     INSERT INTO guests VALUES('${guest}','${user}','${orgA}',NULL,'Test guest');
-    SET test.user='${user}'; SET test.org='${orgA}'; SET test.staff='false'; SET test.role='guest';
+    SET test.actor='${user}'; SET test.org='${orgA}'; SET test.staff='false'; SET test.role='guest';
   `);
   const portal = 'drizzle/migrations/0004_organization_guest_portals.sql';
   for (const name of ['guest_has_organization', 'can_reach_guest', 'guest_available_rooms', 'can_access_private_photo']) {
