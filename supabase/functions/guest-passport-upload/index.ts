@@ -75,6 +75,10 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Invalid file type. Only JPEG and PNG are allowed.' }), { status: 400, headers: corsHeaders })
     }
 
+    const { data: allowed, error: rateError } = await adminClient.rpc('consume_passport_upload', { p_user: user.id })
+    if (rateError) return new Response(JSON.stringify({ error: 'Unable to verify upload limit' }), { status: 503, headers: corsHeaders })
+    if (!allowed) return new Response(JSON.stringify({ error: 'Maximum 3 passport uploads per hour' }), { status: 429, headers: corsHeaders })
+
     // Upload to passports bucket
     const ext = mime === 'image/png' ? 'png' : 'jpg'
     const fileId = crypto.randomUUID()

@@ -61,23 +61,8 @@ Deno.serve(async (req) => {
       .eq('user_id', userId)
       .maybeSingle()
 
-    if (!roleData || roleData.role === 'viewer') {
+    if (!roleData || !['admin', 'manager', 'front_desk'].includes(roleData.role)) {
       return new Response(JSON.stringify({ error: 'Forbidden: insufficient permissions' }), { status: 403, headers: corsHeaders })
-    }
-
-    // 3. Rate limiting - max 3 uploads/hour
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
-    const { data: rateLimits } = await adminClient
-      .from('upload_rate_limits')
-      .select('id, request_count, window_start')
-      .eq('user_id', userId)
-      .eq('action_type', 'passport_upload')
-      .gte('window_start', oneHourAgo)
-      .order('window_start', { ascending: false })
-      .limit(1)
-
-    if (rateLimits && rateLimits.length > 0 && rateLimits[0].request_count >= 3) {
-      return new Response(JSON.stringify({ error: 'Rate limit exceeded. Max 3 uploads per hour.' }), { status: 429, headers: corsHeaders })
     }
 
     // 4. Parse multipart form data
@@ -107,7 +92,7 @@ Deno.serve(async (req) => {
     // 7. Verify guest exists and user can access
     const { data: guestData, error: guestError } = await userClient
       .from('guests')
-      .select('id, property_id')
+      .select('id, property_id, organization_id')
       .eq('id', guestId)
       .maybeSingle()
 
@@ -115,10 +100,18 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Guest not found or access denied' }), { status: 404, headers: corsHeaders })
     }
 
+    if (propertyId) {
+      const { data: property } = await userClient.from('properties').select('organization_id').eq('id', propertyId).maybeSingle()
+      if (!property || property.organization_id !== guestData.organization_id) return new Response(JSON.stringify({ error: 'Property access denied' }), { status: 403, headers: corsHeaders })
+    }
+    const { data: allowed, error: rateError } = await adminClient.rpc('consume_passport_upload', { p_user: userId })
+    if (rateError) return new Response(JSON.stringify({ error: 'Unable to verify upload limit' }), { status: 503, headers: corsHeaders })
+    if (!allowed) return new Response(JSON.stringify({ error: 'Maximum 3 passport uploads per hour' }), { status: 429, headers: corsHeaders })
+
     // 8. Upload to passports bucket
     const ext = mime === 'image/png' ? 'png' : 'jpg'
     const fileId = crypto.randomUUID()
-    const storagePath = `${propertyId || 'global'}/${guestId}/${fileId}.${ext}`
+    const storagePath = `${guestData.organization_id}/${guestId}/${fileId}.${ext}`
 
     const { error: uploadError } = await adminClient.storage
       .from('passports')
@@ -157,20 +150,6 @@ Deno.serve(async (req) => {
         passport_photo_uploaded_at: new Date().toISOString(),
       })
       .eq('id', guestId)
-
-    // 12. Update rate limit
-    if (rateLimits && rateLimits.length > 0) {
-      await adminClient
-        .from('upload_rate_limits')
-        .update({ request_count: rateLimits[0].request_count + 1 })
-        .eq('id', rateLimits[0].id)
-    } else {
-      await adminClient.from('upload_rate_limits').insert({
-        user_id: userId,
-        action_type: 'passport_upload',
-        request_count: 1,
-      })
-    }
 
     // 13. Log in audit
     await adminClient.from('audit_logs').insert({
