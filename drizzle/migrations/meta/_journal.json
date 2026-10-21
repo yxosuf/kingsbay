@@ -50,6 +50,13 @@
       "when": 1792417322348,
       "tag": "0006_guest_quote_optional_records",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792570886798,
+      "tag": "0007_booking_overlap_and_passport_hardening",
+      "breakpoints": true
     }
   ]
 }
