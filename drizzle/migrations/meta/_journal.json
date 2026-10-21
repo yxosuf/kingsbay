@@ -64,6 +64,13 @@
       "when": 1792571031974,
       "tag": "0008_guest_availability_qualified_property",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792571188681,
+      "tag": "0009_passport_counter_server_only",
+      "breakpoints": true
     }
   ]
 }
