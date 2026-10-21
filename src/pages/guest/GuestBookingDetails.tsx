@@ -188,10 +188,10 @@ export default function GuestBookingDetails() {
               <details className="pt-2">
                 <summary className="text-xs text-muted-foreground cursor-pointer">View nightly breakdown</summary>
                 <div className="mt-2 space-y-1">
-                  {(booking.price_breakdown as any)?.nightlyRates?.map((n: any, i: number) => (
+                  {((booking.price_breakdown as any)?.nights ?? (booking.price_breakdown as any)?.nightlyRates ?? []).map((n: any, i: number) => (
                     <div key={i} className="flex justify-between text-xs">
                       <span>{n.date}</span>
-                      <span>LKR {n.finalRate?.toLocaleString()}</span>
+                      <span>LKR {(n.finalPrice ?? n.finalRate)?.toLocaleString()}</span>
                     </div>
                   ))}
                 </div>

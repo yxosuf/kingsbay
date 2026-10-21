@@ -8,3 +8,6 @@
 - Guest booking availability and quotes are database functions, and insert triggers enforce company matching, authoritative prices and discount usage. Why: client-supplied prices and own-booking visibility cannot safely determine inventory or totals.
 - Private passport access is authorized through the photo's guest organization; guest uploads use organization-prefixed paths. Why: private buckets alone do not isolate companies.
 - Do not cache authenticated database responses in the service worker; remount guest screens when the portal or login changes. Why: old cached responses or screen state can expose another company's data.
+- Booking overlap writes serialize per room and apply the same blocking statuses as availability; overlap-detail RPCs require staff property access. Why: concurrent inserts and public conflict lookups must not double-book or leak guest names.
+- Both passport upload functions consume a service-only atomic rate counter. Why: parallel uploads must not bypass the per-user upload cap.
+- Database-function regression tests run in isolated PostgreSQL via PGlite and load migration functions. Why: verify runtime SQL and permissions without modifying production guest data.

@@ -2616,6 +2616,7 @@ export type Database = {
         }[]
       }
       clear_property_data: { Args: { p_property_id: string }; Returns: Json }
+      consume_passport_upload: { Args: { p_user: string }; Returns: boolean }
       create_organization_with_owner: {
         Args: { p_name: string; p_user_agent?: string }
         Returns: string

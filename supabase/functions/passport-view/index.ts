@@ -54,12 +54,16 @@ Deno.serve(async (req) => {
     const adminClient = createClient(supabaseUrl, serviceRoleKey)
 
     // Check if there's an active (non-deleted) passport photo record
-    const { data: photoRecord } = await adminClient
+    const { data: photoRecord, error: photoError } = await adminClient
       .from('passport_photos')
       .select('id, deleted_at, scheduled_purge_at')
       .eq('guest_id', guest_id)
       .eq('storage_path', guestData.passport_photo_path)
       .single()
+
+    if (photoError || !photoRecord) {
+      return new Response(JSON.stringify({ error: 'Passport photo unavailable' }), { status: 404, headers: corsHeaders })
+    }
 
     if (photoRecord?.deleted_at) {
       const purgeDate = photoRecord.scheduled_purge_at
