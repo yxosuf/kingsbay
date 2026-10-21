@@ -55,6 +55,7 @@ beforeAll(async () => {
   for (const name of ['guest_has_organization', 'can_reach_guest', 'guest_available_rooms', 'can_access_private_photo']) {
     await db.exec(loadFunction(portal, name));
   }
+  await db.exec(loadFunction('drizzle/migrations/0008_guest_availability_qualified_property.sql', 'guest_available_rooms'));
   await db.exec(`CREATE FUNCTION public.can_reach_property(prop uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT public.is_org_member(public.property_org(prop)) OR public.guest_has_organization(public.property_org(prop)) $$`);
   const quote = loadFunction('drizzle/migrations/0005_guest_booking_authoritative_quote.sql', 'guest_stay_quote')
     .replace('rp record;', 'rp public.rate_plans%ROWTYPE;').replace('dc record;', 'dc public.discount_codes%ROWTYPE;');
@@ -97,11 +98,11 @@ describe('real PostgreSQL guest booking rules', () => {
     await expect(db.query(`SELECT * FROM check_booking_overlap('${room}','2027-02-01','2027-02-03',NULL)`)).rejects.toThrow('Booking access denied');
   });
   it('isolates passport access by company and excludes deleted photos', async () => {
-    await db.exec(`INSERT INTO passport_photos VALUES('${guest}','test-photo',NULL); SET test.staff='true'; SET test.org='${orgB}'`);
+    await db.exec(`INSERT INTO passport_photos VALUES('${guest}','test-photo',NULL); SET test.staff='true'; SET test.org='${orgB}'; SET test.actor='00000000-0000-0000-0000-000000000009'`);
     expect((await db.query<{ allowed: boolean }>(`SELECT can_access_private_photo('passports','test-photo') allowed`)).rows[0].allowed).toBe(false);
     await db.exec(`SET test.org='${orgA}'`);
     expect((await db.query<{ allowed: boolean }>(`SELECT can_access_private_photo('passports','test-photo') allowed`)).rows[0].allowed).toBe(true);
-    await db.exec(`UPDATE passport_photos SET deleted_at=now(); SET test.staff='false'`);
+    await db.exec(`UPDATE passport_photos SET deleted_at=now(); SET test.staff='false'; SET test.actor='${user}'`);
     expect((await db.query<{ allowed: boolean }>(`SELECT can_access_private_photo('passports','test-photo') allowed`)).rows[0].allowed).toBe(false);
   });
   it('allows three passport uploads per user per hour, not four', async () => {
