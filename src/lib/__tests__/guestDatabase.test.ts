@@ -35,7 +35,7 @@ beforeAll(async () => {
     CREATE TABLE user_property_access(user_id uuid,property_id uuid);
     CREATE TABLE passport_photos(guest_id uuid,storage_path text,deleted_at timestamptz);
     CREATE TABLE housekeeping_task_instances(id uuid,property_id uuid);
-    CREATE FUNCTION public.property_org(prop uuid) RETURNS uuid LANGUAGE sql AS $$ SELECT organization_id FROM properties WHERE id=prop $$;
+    CREATE FUNCTION public.property_org(prop uuid) RETURNS uuid LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$ SELECT organization_id FROM properties WHERE id=prop $$;
     CREATE TABLE rate_plans(id uuid,property_id uuid,is_active boolean,min_stay integer,max_stay integer,base_price numeric,included_guests integer,extra_guest_fee numeric,name text);
     CREATE TABLE rate_plan_room_types(rate_plan_id uuid,room_type text,price_override numeric);
     CREATE TABLE rate_overrides(id uuid,property_id uuid,room_type text,date date,rate_plan_id uuid,closed boolean,min_stay integer,price numeric);
