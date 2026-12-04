@@ -9,7 +9,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Eye, Home, Palette } from 'lucide-react';
+import { Eye, Home, Palette, Check } from 'lucide-react';
+import { PALETTES } from '@/lib/palettes';
+import { cn } from '@/lib/utils';
 import { useUserSettings } from '@/hooks/useUserSettings';
 
 const TOGGLEABLE_PAGES = [
@@ -118,14 +120,42 @@ export function OtherSettings() {
             Theme
           </CardTitle>
           <CardDescription>
-            Switch between light and dark mode.
+            Pick a colour palette and light, dark or system mode.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {PALETTES.map((p) => {
+              const active = settings.palette === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => saveSettings({ palette: p.id })}
+                  aria-pressed={active}
+                  className={cn(
+                    'relative flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
+                    active ? 'border-primary ring-2 ring-primary/30' : 'border-border'
+                  )}
+                >
+                  <div className="flex -space-x-2 shrink-0 pt-0.5">
+                    {p.colors.map((c) => (
+                      <span key={c} className="h-7 w-7 rounded-full border-2 border-card" style={{ backgroundColor: c }} />
+                    ))}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">{p.name}</p>
+                    <p className="text-xs text-muted-foreground">{p.vibe}</p>
+                  </div>
+                  {active && <Check className="absolute right-2 top-2 h-4 w-4 text-primary" />}
+                </button>
+              );
+            })}
+          </div>
           <RadioGroup
             value={settings.theme}
             onValueChange={(value) => saveSettings({ theme: value })}
-            className="flex flex-col gap-3"
+            className="flex flex-wrap gap-6"
           >
             {[
               { value: 'light', label: 'Light' },

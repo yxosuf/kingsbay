@@ -48,6 +48,12 @@ const systemNavItems = [
   { title: 'Properties', url: '/properties', icon: Building2, adminOnly: true },
 ];
 
+export const SIDEBAR_PIN_EVENT = 'palma:sidebar-pin';
+const SIDEBAR_PIN_KEY = 'palma-sidebar-pinned';
+export function getSidebarPinned() {
+  return typeof localStorage !== 'undefined' && localStorage.getItem(SIDEBAR_PIN_KEY) === '1';
+}
+
 export function AppSidebar() {
   const { state, isMobile, setOpenMobile, toggleSidebar, setOpen } = useSidebar();
   const collapsed = state === 'collapsed';
@@ -59,17 +65,24 @@ export function AppSidebar() {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [pinned, setPinned] = useState(getSidebarPinned);
 
-  // Auto-expand on hover (desktop only)
+  useEffect(() => {
+    const h = (e: Event) => {
+      const v = Boolean((e as CustomEvent).detail);
+      localStorage.setItem(SIDEBAR_PIN_KEY, v ? '1' : '0');
+      setPinned(v);
+    };
+    window.addEventListener(SIDEBAR_PIN_EVENT, h);
+    return () => window.removeEventListener(SIDEBAR_PIN_EVENT, h);
+  }, []);
+
+  // Auto-expand on hover (desktop only); stays open while pinned or the account menu is open
   useEffect(() => {
     if (!isMobile) {
-      if (isHovered) {
-        setOpen(true);
-      } else {
-        setOpen(false);
-      }
+      setOpen(pinned || isHovered || popoverOpen);
     }
-  }, [isHovered, isMobile, setOpen]);
+  }, [isHovered, isMobile, setOpen, pinned, popoverOpen]);
 
   const handleMouseEnter = () => {
     if (hoverTimeoutRef.current) {
@@ -107,9 +120,7 @@ export function AppSidebar() {
 
   const handleSettingsClick = () => {
     setPopoverOpen(false);
-    if (state === 'expanded' && !isMobile) {
-      toggleSidebar();
-    }
+    setIsHovered(false);
     navigate('/settings');
     if (isMobile) {
       setOpenMobile(false);
@@ -254,10 +265,10 @@ export function AppSidebar() {
             </button>
           </PopoverTrigger>
           <PopoverContent
-            side={collapsed && !isMobile ? "right" : "top"}
-            align="start"
+            side="top"
+            align="center"
             sideOffset={8}
-            className="w-56 p-0"
+            className="w-[var(--radix-popover-trigger-width)] min-w-[14rem] p-0"
           >
             {/* User info */}
             <div className="px-4 py-3 border-b">

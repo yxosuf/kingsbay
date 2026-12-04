@@ -2530,6 +2530,7 @@ export type Database = {
           hidden_pages: NonNullable<Json>
           id: string
           onboarding_completed: boolean
+          palette: string
           theme: string
           updated_at: string
           user_id: string
@@ -2542,6 +2543,7 @@ export type Database = {
           hidden_pages?: NonNullable<Json>
           id?: string
           onboarding_completed?: boolean
+          palette?: string
           theme?: string
           updated_at?: string
           user_id: string
@@ -2553,6 +2555,7 @@ export type Database = {
           hidden_pages?: NonNullable<Json>
           id?: string
           onboarding_completed?: boolean
+          palette?: string
           theme?: string
           updated_at?: string
           user_id?: string

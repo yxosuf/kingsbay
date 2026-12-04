@@ -3,18 +3,21 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { useTheme } from 'next-themes';
+import { applyPalette, DEFAULT_PALETTE, isPalette } from '@/lib/palettes';
 
 export interface UserSettings {
   hidden_pages: string[];
   default_landing_page: string;
   theme: string;
+  palette: string;
   favorite_settings: string[];
 }
 
 const DEFAULT_SETTINGS: UserSettings = {
   hidden_pages: [],
   default_landing_page: '/',
-  theme: 'system',
+  theme: 'light',
+  palette: DEFAULT_PALETTE,
   favorite_settings: [],
 };
 
@@ -38,7 +41,10 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user?.id) {
+      // Signed out: reset so one account's look never carries into the next login
       setSettings(DEFAULT_SETTINGS);
+      setTheme('light');
+      applyPalette(DEFAULT_PALETTE);
       setLoading(false);
       return;
     }
@@ -46,7 +52,7 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
     const fetchSettings = async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('hidden_pages, default_landing_page, theme, favorite_settings')
+        .select('hidden_pages, default_landing_page, theme, palette, favorite_settings')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -56,11 +62,17 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
         const s: UserSettings = {
           hidden_pages: Array.isArray(data.hidden_pages) ? (data.hidden_pages as string[]) : [],
           default_landing_page: data.default_landing_page || '/',
-          theme: data.theme || 'system',
+          theme: data.theme || 'light',
+          palette: isPalette(data.palette) ? data.palette : DEFAULT_PALETTE,
           favorite_settings: Array.isArray(data.favorite_settings) ? (data.favorite_settings as string[]) : [],
         };
         setSettings(s);
         setTheme(s.theme);
+        applyPalette(s.palette as never);
+      } else {
+        setSettings(DEFAULT_SETTINGS);
+        setTheme('light');
+        applyPalette(DEFAULT_PALETTE);
       }
       setLoading(false);
     };
@@ -80,6 +92,9 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
     if (updates.theme) {
       setTheme(updates.theme);
     }
+    if (updates.palette && isPalette(updates.palette)) {
+      applyPalette(updates.palette);
+    }
 
     const { error } = await supabase
       .from('user_settings')
@@ -88,6 +103,7 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
         hidden_pages: merged.hidden_pages,
         default_landing_page: merged.default_landing_page,
         theme: merged.theme,
+        palette: merged.palette,
         favorite_settings: merged.favorite_settings,
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id' });
