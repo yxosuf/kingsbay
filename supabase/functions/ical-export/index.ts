@@ -79,11 +79,12 @@ Deno.serve(async (req) => {
 
     const { data: property, error: propError } = await supabase
       .from('properties')
-      .select('name')
+      .select('name, organization:organizations(status)')
       .eq('id', validatedPropertyId)
       .single();
 
-    if (propError || !property) {
+    // deno-lint-ignore no-explicit-any
+    if (propError || !property || (property as any).organization?.status !== 'active') {
       return new Response(
         JSON.stringify({ error: 'Property not found' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

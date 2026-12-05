@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
     // Generate signed URL
     const { data: signedUrlData } = await adminClient.storage
       .from('passports')
-      .createSignedUrl(storagePath, 300)
+      .createSignedUrl(storagePath, 60)
 
     return new Response(JSON.stringify({
       success: true,

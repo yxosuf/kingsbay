@@ -69,6 +69,20 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Caller must be an active admin/manager of the integration property's active company
+    const { data: propRow } = await supabaseAdmin.from("properties")
+      .select("organization_id").eq("id", integration.property_id).maybeSingle();
+    const { data: memberRow } = propRow ? await supabaseAdmin.from("organization_members")
+      .select("role, organizations!inner(status)")
+      .eq("user_id", user.id).eq("org_id", propRow.organization_id).eq("status", "active")
+      .in("role", ["admin", "manager"]).maybeSingle() : { data: null };
+    // deno-lint-ignore no-explicit-any
+    if (!memberRow || (memberRow as any).organizations?.status !== "active") {
+      return new Response(JSON.stringify({ error: "Integration not found" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (!integration.is_enabled || !integration.api_key) {
       return new Response(
         JSON.stringify({ error: "Integration not enabled or missing API key" }),

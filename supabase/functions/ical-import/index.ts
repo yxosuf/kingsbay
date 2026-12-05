@@ -202,7 +202,7 @@ Deno.serve(async (req) => {
     // Fetch channel connection with property info
     const { data: channel, error: channelError } = await supabase
       .from('channel_connections')
-      .select('*, property:properties(id, name, organization_id)')
+      .select('*, property:properties(id, name, organization_id, organization:organizations(status))')
       .eq('id', channelId)
       .maybeSingle();
 
@@ -221,6 +221,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Suspended or cancelled companies cannot import bookings
+    if ((channel as any).property?.organization?.status !== 'active') {
+      return new Response(
+        JSON.stringify({ error: 'Company is not active' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     if (!channel.ical_import_url) {
       console.log('[iCal Import] No iCal URL configured');
       return new Response(
@@ -229,7 +237,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log(`[iCal Import] Fetching iCal from: ${channel.ical_import_url}`);
+    if (!isSafeFeedUrl(channel.ical_import_url)) {
+      return new Response(
+        JSON.stringify({ error: 'Calendar link must be a public https:// address' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    console.log(`[iCal Import] Fetching iCal for channel: ${channelId}`);
 
     // Fetch iCal content
     const icalResponse = await fetch(channel.ical_import_url, {
@@ -532,3 +546,15 @@ Deno.serve(async (req) => {
     );
   }
 });
+
+/** Only allow public https feed URLs (blocks internal hosts, IP literals and odd ports). */
+function isSafeFeedUrl(raw: string): boolean {
+  let u: URL;
+  try { u = new URL(raw); } catch { return false; }
+  if (u.protocol !== 'https:' || u.username || u.password) return false;
+  if (u.port && u.port !== '443') return false;
+  const host = u.hostname.toLowerCase();
+  if (!host.includes('.') || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false;
+  if (/^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[')) return false;
+  return true;
+}

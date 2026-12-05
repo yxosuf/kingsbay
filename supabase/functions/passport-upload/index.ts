@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
     // 14. Generate signed URL for immediate display
     const { data: signedUrlData } = await adminClient.storage
       .from('passports')
-      .createSignedUrl(storagePath, 300) // 5 minutes
+      .createSignedUrl(storagePath, 60) // 1 minute
 
     return new Response(JSON.stringify({
       success: true,

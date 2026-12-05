@@ -20,7 +20,7 @@ export function GuestPassportUpload({ guestId, existingPhotoUrl }: GuestPassport
     setPhotoUrl(null);
     supabase.from('guests').select('passport_photo_path').eq('id', guestId).single().then(async ({ data }) => {
       if (!data?.passport_photo_path) return;
-      const { data: signed } = await supabase.storage.from('passports').createSignedUrl(data.passport_photo_path, 300);
+      const { data: signed } = await supabase.storage.from('passports').createSignedUrl(data.passport_photo_path, 60);
       if (active) setPhotoUrl(signed?.signedUrl ?? null);
     });
     return () => { active = false; };

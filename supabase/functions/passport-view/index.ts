@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
     // Generate signed URL (5 min)
     const { data: signedUrlData } = await adminClient.storage
       .from('passports')
-      .createSignedUrl(guestData.passport_photo_path, 300)
+      .createSignedUrl(guestData.passport_photo_path, 60)
 
     // Log access in guest_view_logs
     await adminClient.from('guest_view_logs').insert({

@@ -46,13 +46,14 @@ Deno.serve(async (req) => {
     );
 
     const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } =
-      await supabaseAuth.auth.getClaims(token);
-
-    if (claimsError || !claimsData?.claims) {
-      // Allow service role key calls (from other edge functions)
-      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      if (token !== serviceKey) {
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const isService = token === serviceKey;
+    let callerId: string | null = null;
+    if (!isService) {
+      const { data: claimsData, error: claimsError } =
+        await supabaseAuth.auth.getClaims(token);
+      callerId = (claimsData?.claims?.sub as string) || null;
+      if (claimsError || !callerId) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -61,6 +62,26 @@ Deno.serve(async (req) => {
     }
 
     const payload: NotificationPayload = await req.json();
+
+    if (!isService) {
+      // User callers may only create alerts for a property in their own active company
+      const forbidden = () => new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      if (!payload.property_id || typeof payload.property_id !== "string") return forbidden();
+      const { data: prop } = await supabaseAdmin.from("properties")
+        .select("organization_id").eq("id", payload.property_id).maybeSingle();
+      if (!prop) return forbidden();
+      const { data: member } = await supabaseAdmin.from("organization_members")
+        .select("role, organizations!inner(status)")
+        .eq("user_id", callerId).eq("org_id", prop.organization_id).eq("status", "active")
+        .in("role", ["admin", "manager", "front_desk"]).maybeSingle();
+      // deno-lint-ignore no-explicit-any
+      if (!member || (member as any).organizations?.status !== "active") return forbidden();
+      if (typeof payload.title !== "string" || payload.title.length > 200) return forbidden();
+      if (payload.message && String(payload.message).length > 1000) return forbidden();
+      if (payload.link && !/^\/[A-Za-z0-9/_?=&-]*$/.test(payload.link)) payload.link = undefined;
+    }
 
     if (!payload.title) {
       return new Response(

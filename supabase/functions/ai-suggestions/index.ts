@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req.headers.get('origin'));
@@ -20,7 +21,25 @@ serve(async (req) => {
     const { type, context } = await req.json();
     const apiKey = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!apiKey) {
+    // Only signed-in staff of an active company on a paid plan may use the AI service
+    const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const { data: orgId } = await userClient.rpc('current_org_id');
+    let allowed = false;
+    if (orgId) {
+      const { data: hasPlan } = await userClient.rpc('org_has_plan', { org: orgId, min_plan: 'pro' });
+      allowed = hasPlan === true;
+    }
+
+    if (!apiKey || !allowed) {
       // Fallback to rule-based suggestions
       return new Response(JSON.stringify(getRuleBasedSuggestions(type, context)), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -539,9 +539,8 @@ Deno.serve(async (req) => {
 
     console.log('[Email Inbound] Parsed content:', {
       provider,
-      subject: subject.substring(0, 100),
       bodyLength: bodyText.length,
-      fromEmail,
+      hasFromEmail: !!fromEmail,
       propertyId,
     });
 
@@ -573,7 +572,7 @@ Deno.serve(async (req) => {
       extracted.status = 'new';
     }
 
-    console.log('[Email Inbound] Extracted data:', extracted);
+    console.log('[Email Inbound] Extracted fields:', Object.keys(extracted).filter((k) => (extracted as Record<string, unknown>)[k] != null));
 
     // Log the ingest attempt
     const { data: logEntry, error: logError } = await supabase

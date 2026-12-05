@@ -96,7 +96,7 @@ export function ReportsSettings() {
           guest.last_checkout,
           guest.total_services_value,
         ];
-        csvContent += row.join(',') + '\n';
+        csvContent += row.map(csvSafeCell).join(',') + '\n';
       });
 
       downloadCsv(csvContent, buildCsvFilename(`Guest_Details_${selectedProperty?.name?.replace(/\s+/g, '_') || 'All'}`), 'Full guest details exported');
@@ -146,7 +146,7 @@ export function ReportsSettings() {
           service.service_date,
           `"${(service.notes || '').replace(/"/g, '""')}"`,
         ];
-        csvContent += row.join(',') + '\n';
+        csvContent += row.map(csvSafeCell).join(',') + '\n';
       });
 
       downloadCsv(csvContent, buildCsvFilename(`Guest_Services_${selectedProperty?.name?.replace(/\s+/g, '_') || 'All'}`), 'Guest services report exported');
@@ -260,4 +260,13 @@ export function ReportsSettings() {
       </div>
     </div>
   );
+}
+
+/** Neutralize spreadsheet formulas in exported cells (CSV injection). */
+function csvSafeCell(cell: unknown): string {
+  const str = String(cell ?? '');
+  const quoted = str.startsWith('"');
+  const first = quoted ? str.charAt(1) : str.charAt(0);
+  if (!/[=+\-@\t\r]/.test(first) || /^-?\d/.test(quoted ? str.slice(1) : str)) return str;
+  return quoted ? `"'${str.slice(1)}` : `'${str}`;
 }

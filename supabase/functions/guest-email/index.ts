@@ -61,7 +61,22 @@ Deno.serve(async (req) => {
 
     if (bookingError || !booking) {
       return new Response(
-        JSON.stringify({ error: "Booking not found", details: bookingError?.message }),
+        JSON.stringify({ error: "Booking not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Caller must be active write staff of the booking property's active company
+    const { data: propOrg } = await supabase.from("properties")
+      .select("organization_id").eq("id", booking.property_id).maybeSingle();
+    const { data: member } = propOrg ? await supabase.from("organization_members")
+      .select("role, organizations!inner(status)")
+      .eq("user_id", auth.user.id).eq("org_id", propOrg.organization_id).eq("status", "active")
+      .in("role", ["admin", "manager", "front_desk"]).maybeSingle() : { data: null };
+    // deno-lint-ignore no-explicit-any
+    if (!member || (member as any).organizations?.status !== "active") {
+      return new Response(
+        JSON.stringify({ error: "Booking not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -116,20 +131,21 @@ Deno.serve(async (req) => {
       : "To be confirmed";
 
     // Build email content based on type
+    const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
     const { subject, html } = buildEmail(email_type, {
-      guestName,
-      roomNumber,
-      roomType,
-      checkIn,
-      checkOut,
-      checkinTime,
-      checkoutTime,
-      totalAmount,
-      propertyName,
-      propertyPhone,
-      propertyEmail,
+      guestName: esc(guestName),
+      roomNumber: esc(roomNumber),
+      roomType: esc(roomType),
+      checkIn: esc(checkIn),
+      checkOut: esc(checkOut),
+      checkinTime: esc(checkinTime),
+      checkoutTime: esc(checkoutTime),
+      totalAmount: esc(totalAmount),
+      propertyName: esc(propertyName),
+      propertyPhone: esc(propertyPhone),
+      propertyEmail: esc(propertyEmail),
       bookingSource: booking.booking_source,
-      specialRequests: booking.special_requests,
+      specialRequests: booking.special_requests ? esc(booking.special_requests) : "",
     });
 
     // Send via Resend

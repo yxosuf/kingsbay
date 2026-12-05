@@ -51,11 +51,10 @@ Deno.serve(async (req) => {
     // Company check: guest must belong to a property of the caller's company
     const { data: guestRow } = await adminClient
       .from('guests')
-      .select('property_id, properties:properties(organization_id)')
+      .select('organization_id')
       .eq('id', guest_id)
       .maybeSingle()
-    const guestOrg = (guestRow as any)?.properties?.organization_id
-    if (!guestRow || (guestRow.property_id && guestOrg !== roleData.org_id)) {
+    if (!guestRow || !guestRow.organization_id || guestRow.organization_id !== roleData.org_id) {
       return new Response(JSON.stringify({ error: 'Guest not found' }), { status: 404, headers: corsHeaders })
     }
 
