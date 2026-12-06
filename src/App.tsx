@@ -13,6 +13,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 // Lazy-loaded pages for code splitting
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
+const OAuthConsent = lazy(() => import('./pages/OAuthConsent'));
 const Bookings = lazy(() => import("./pages/Bookings"));
 const NewBooking = lazy(() => import("./pages/NewBooking"));
 const BookingDetails = lazy(() => import("./pages/BookingDetails"));
@@ -73,6 +74,7 @@ const App = () => (
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/auth" element={<Auth />} />
+                    <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                     <Route path="/auth/reset-password" element={<ResetPassword />} />
                     <Route path="/bookings" element={<Bookings />} />
                     <Route path="/bookings/new" element={<NewBooking />} />

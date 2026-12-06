@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 type StaffRole = 'admin' | 'front_desk' | 'manager' | 'viewer' | 'housekeeping';
 
@@ -25,7 +26,7 @@ interface AuthContextType {
   role: StaffRole | null;
   profile: { full_name: string | null; email: string | null } | null;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName: string, companyName?: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName: string, companyName?: string, next?: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
   isManager: boolean;
@@ -108,8 +109,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   };
 
-  const signUp = async (email: string, password: string, fullName: string, companyName?: string) => {
-    const redirectUrl = `${window.location.origin}/`;
+  const signUp = async (email: string, password: string, fullName: string, companyName?: string, next?: string) => {
+    const redirectUrl = new URL(oauthReturnPath(next), window.location.origin).href;
     
     const { error } = await supabase.auth.signUp({
       email,

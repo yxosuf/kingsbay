@@ -11,3 +11,8 @@
 - Booking overlap writes serialize per room and apply the same blocking statuses as availability; overlap-detail RPCs require staff property access. Why: concurrent inserts and public conflict lookups must not double-book or leak guest names.
 - Both passport upload functions consume a service-only atomic rate counter. Why: parallel uploads must not bypass the per-user upload cap.
 - Database-function regression tests run in isolated PostgreSQL via PGlite and load migration functions. Why: verify runtime SQL and permissions without modifying production guest data.
+
+## Agent integrations
+- Author remote tools only in `src/lib/mcp`, letting the Vite MCP plugin generate the function; require caller OAuth, active company membership, explicit property scope and existing RLS, with no privileged database client. Why: assistants must never bypass tenant isolation.
+- Browser tools live in the component owning the visible controls and use shared actions plus privacy-safe telemetry. Why: tools must match the current screen and permissions.
+- Validate local OAuth return paths at sign-in and preserve them through signup and verification resend. Why: consent must resume without enabling external redirects.

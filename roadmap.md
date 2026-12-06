@@ -1,5 +1,11 @@
 # Palma PMS — Master Todo
 
+## Agent integrations
+- [ ] Protected read-only company property/room MCP tools and browser property tools
+- [ ] Consent and sign-in return checks, access regression tests, manifest extraction
+- [ ] Republish to activate the new hosted revision (requires publishing)
+- [ ] Complete external-client approval/denial round trip after publication
+
 ## Phase 1 — Identity & white-label portals
 - [x] Multi-company isolation, roles via organization_members, plan gating
 - [x] Palma PMS branding, per-company portals, passport upload + signature

@@ -12,6 +12,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useWebMCP } from 'use-webmcp-tool';
+import { runWebMCPTool } from '@/lib/webmcp-telemetry';
 
 const propertyTypeIcons: Record<Property['property_type'], typeof Hotel> = {
   hotel: Hotel,
@@ -23,7 +25,20 @@ const propertyTypeIcons: Record<Property['property_type'], typeof Hotel> = {
 
 export function PropertySelector() {
   const { properties, selectedProperty, setSelectedProperty, showAllProperties, setShowAllProperties, loading } = useProperty();
-  const { isAdmin, isManager } = useAuth();
+  const { user, role, isAdmin, isManager } = useAuth();
+  useWebMCP({
+    name: 'read_property_selection',
+    description: 'Read the current property selection and property choices visible in the property switcher.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    enabled: Boolean(user && role),
+    execute: () => runWebMCPTool('read_property_selection', () => {
+      if (loading) return 'Properties are loading.';
+      if (!user || !role) throw new Error('A signed-in staff account is required.');
+      if (!properties.length) return 'No properties shown.';
+      return `Selected: ${showAllProperties ? 'All Properties' : selectedProperty?.name ?? 'None'}.\n` + properties.map(p => `${p.id}: ${p.name}`).join('\n');
+    }),
+  });
 
   if (loading) {
     return (

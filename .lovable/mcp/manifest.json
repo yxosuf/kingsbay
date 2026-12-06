@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://phybclqyaykozitpkdsf.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "palma-s-dashboard",
+      "version": "0.1.0",
+      "title": "palma's Dashboard"
+    },
+    "tools": [
+      {
+        "name": "list_properties",
+        "title": "List company properties",
+        "description": "List up to 100 active properties accessible to the signed-in staff member in their company.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_rooms",
+        "title": "List property rooms",
+        "description": "List up to 100 rooms and current operational status for an accessible company property; this is not date-based booking availability.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "property_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Property ID returned by list_properties."
+            }
+          },
+          "required": [
+            "property_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

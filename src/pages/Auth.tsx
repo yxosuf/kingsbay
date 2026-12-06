@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { Hotel, Mail, Lock, User, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { getSafeErrorMessage, logError } from '@/lib/errorHandling';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 const loginSchema = z.object({
   email: z.string().trim().email({ message: 'Invalid email address' }),
@@ -25,6 +26,8 @@ const signupSchema = z.object({
 
 export default function Auth() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = oauthReturnPath(params.get('next'));
   const { user, loading, signIn, signUp } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [signupSuccess, setSignupSuccess] = useState(false);
@@ -45,9 +48,9 @@ export default function Auth() {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate('/');
+      navigate(next, { replace: true });
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, next]);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -73,7 +76,7 @@ export default function Auth() {
       toast.error(getSafeErrorMessage(error));
     } else {
       toast.success('Welcome back!');
-      navigate('/');
+      navigate(next, { replace: true });
     }
     setIsSubmitting(false);
   };
@@ -92,7 +95,7 @@ export default function Auth() {
     }
 
     setIsSubmitting(true);
-    const { error } = await signUp(signupEmail, signupPassword, signupName, signupCompany.trim() || undefined);
+    const { error } = await signUp(signupEmail, signupPassword, signupName, signupCompany.trim() || undefined, next);
     
     if (error) {
       logError('Signup failed', error);
@@ -125,7 +128,7 @@ export default function Auth() {
 
   const handleResendVerification = async () => {
     setResendCooldown(60);
-    const { error } = await supabase.auth.resend({ type: 'signup', email: signupEmailUsed });
+    const { error } = await supabase.auth.resend({ type: 'signup', email: signupEmailUsed, options: { emailRedirectTo: new URL(next, window.location.origin).href } });
     if (error) {
       toast.error(error.message);
     } else {
