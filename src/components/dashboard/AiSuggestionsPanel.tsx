@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useAiSuggestions } from '@/hooks/useAiSuggestions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, TrendingUp, ShoppingBag, BedDouble, Loader2 } from 'lucide-react';
+import { Sparkles, TrendingUp, ShoppingBag, BedDouble, Lightbulb, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface AiSuggestionsPanelProps {
@@ -17,6 +17,21 @@ const ICONS: Record<string, typeof Sparkles> = {
   forecast: TrendingUp,
   upsell: ShoppingBag,
   service: ShoppingBag,
+};
+
+const DEFAULT_TIPS: Record<AiSuggestionsPanelProps['type'], { name: string; reason: string }[]> = {
+  room_allocation: [
+    { name: 'Balance your room assignments', reason: 'Spread arrivals across room types so housekeeping has fewer turn-downs per floor each day.' },
+    { name: 'Hold a late check-out room', reason: 'Keep one flexible room unassigned for early arrivals or guest requests.' },
+  ],
+  occupancy_forecast: [
+    { name: 'Watch your booking pace', reason: 'If bookings slow for the next 2 weeks, consider a short promotion or reaching out to repeat guests.' },
+    { name: 'Protect high-demand dates', reason: 'When occupancy passes 80%, raise rates for new bookings on those nights.' },
+  ],
+  cross_sell: [
+    { name: 'Offer airport pickup or breakfast', reason: 'Guests booking direct often add extras when offered at booking time rather than at check-in.' },
+    { name: 'Promote late check-out', reason: 'A small fee for late check-out is an easy upsell for departing guests with evening flights.' },
+  ],
 };
 
 export function AiSuggestionsPanel({ type, context, className }: AiSuggestionsPanelProps) {
@@ -41,22 +56,27 @@ export function AiSuggestionsPanel({ type, context, className }: AiSuggestionsPa
 
   if (!suggestions.length) return null;
 
+  const tips = suggestions.length
+    ? suggestions
+    : DEFAULT_TIPS[type].map((t, i) => ({ type: `tip_${i}`, ...t }));
+
   return (
     <Card className={cn('border-primary/20 bg-primary/5', className)}>
       <CardHeader className="pb-2 pt-3 px-4">
         <CardTitle className="text-sm flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
           AI Suggestions
-          {source && (
-            <Badge variant="outline" className="text-[10px] ml-auto">
-              {source === 'ai' ? 'AI' : 'Smart Rules'}
-            </Badge>
+          {source === 'ai' && (
+            <Badge variant="outline" className="text-[10px] ml-auto">AI</Badge>
+          )}
+          {source === 'rules' && (
+            <Badge variant="outline" className="text-[10px] ml-auto">Smart Rules</Badge>
           )}
         </CardTitle>
       </CardHeader>
       <CardContent className="px-4 pb-3 space-y-2">
-        {suggestions.map((s, i) => {
-          const Icon = ICONS[s.type] || Sparkles;
+        {tips.map((s, i) => {
+          const Icon = ICONS[s.type] || Lightbulb;
           return (
             <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-background/80">
               <Icon className="h-4 w-4 text-primary mt-0.5 shrink-0" />

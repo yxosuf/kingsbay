@@ -144,7 +144,7 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
 
   const handleComplete = async () => {
     await saveSettings({ onboarding_completed: true } as any);
-    toast.success('Onboarding complete! Welcome to Kings Bay PMS 🎉');
+    toast.success('Onboarding complete! Welcome to Palma PMS 🎉');
     onOpenChange(false);
     navigate('/');
   };
@@ -168,7 +168,7 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[550px]">
         <DialogHeader>
-          <DialogTitle>Welcome to Kings Bay PMS</DialogTitle>
+          <DialogTitle>Welcome to Palma PMS</DialogTitle>
           <DialogDescription>Let's set up your property in a few quick steps</DialogDescription>
         </DialogHeader>
 
@@ -201,7 +201,7 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>Property Name *</Label>
-                <Input value={propertyName} onChange={e => setPropertyName(e.target.value)} placeholder="e.g., Kings Bay Beach Resort" />
+                <Input value={propertyName} onChange={e => setPropertyName(e.target.value)} placeholder="e.g., Palma Beach Resort" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">

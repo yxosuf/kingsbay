@@ -60,7 +60,7 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
         <AppSidebar />
         <SidebarInset className="flex-1 flex flex-col min-w-0">
           <AppHeader title={title} />
-          <main className="flex-1 p-3 sm:p-4 lg:p-6 pb-20 md:pb-6 bg-background overflow-x-hidden">
+          <main className="flex-1 p-3 sm:p-4 lg:p-6 pb-20 md:pb-6 md:pt-0 bg-background overflow-x-hidden">
             <div className="max-w-[1600px] mx-auto animate-page-in">
               {children}
             </div>

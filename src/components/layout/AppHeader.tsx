@@ -39,7 +39,8 @@ export function AppHeader({ title }: AppHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 sm:h-16 items-center justify-between border-b border-border bg-card px-3 sm:px-4 lg:px-6">
+    <header className="sticky top-3 z-40 mx-4 my-3 rounded-2xl border border-border/50 bg-card/80 shadow-sm backdrop-blur-md">
+      <div className="flex h-12 sm:h-14 items-center justify-between px-3 sm:px-4 lg:px-6">
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         {/* Hide sidebar trigger on mobile — bottom nav handles navigation */}
         <Button
@@ -60,16 +61,21 @@ export function AppHeader({ title }: AppHeaderProps) {
         {/* Property Selector - only show if properties exist */}
         {properties.length > 0 && <PropertySelector />}
         
-        {/* Time Widget */}
-        <div className="hidden sm:flex flex-col items-end">
-          <span className="text-xs text-muted-foreground">Sri Lanka Time</span>
-          <span className="text-sm font-mono font-medium text-foreground">
+        {/* Time Widget - capsule badge with live Colombo time */}
+        <div className="hidden sm:flex items-center gap-2 rounded-full border border-border/60 bg-muted/60 px-3 py-1.5">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          <span className="text-xs font-mono font-medium tabular-nums text-foreground">
             {formatTime(currentTime)}
           </span>
+          <span className="text-xs text-muted-foreground">Colombo</span>
         </div>
 
         {/* Notification Bell */}
         <NotificationBell />
+      </div>
       </div>
     </header>
   );
