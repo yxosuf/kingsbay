@@ -19,6 +19,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserSettings } from '@/hooks/useUserSettings';
+import { getSafeErrorMessage, logError } from '@/lib/errorHandling';
 import { Building2, BedDouble, DollarSign, Users, CheckCircle, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 
 const STEPS = [
@@ -82,7 +83,8 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
       toast.success('Property created!');
       setStep(1);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to create property');
+      logError('onboarding.createProperty', err);
+      toast.error(getSafeErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -109,7 +111,8 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
       toast.success(`${validRooms.length} room(s) added!`);
       setStep(2);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to add rooms');
+      logError('onboarding.addRooms', err);
+      toast.error(getSafeErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -132,7 +135,8 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
       toast.success('Rate plan created!');
       setStep(3);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to create rate plan');
+      logError('onboarding.createRatePlan', err);
+      toast.error(getSafeErrorMessage(err));
     } finally {
       setSaving(false);
     }

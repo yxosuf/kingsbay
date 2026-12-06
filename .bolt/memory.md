@@ -16,6 +16,8 @@
 ## Visual design & UX direction
 
 - Two distinct experiences: staff-side operational app and guest-facing branded portals (white-label per company).
+- Default look: light "ClubM" theme; theme and palette are user-specific and now persist on the device after logout (account data still cleared on logout).
+- Onboarding wizard errors should use friendly, human-readable messages (reuse the existing safe-error utility pattern), matching the app's overall friendly tone.
 
 ## Decisions, constraints & rationale
 
@@ -23,10 +25,13 @@
 - Plan-based feature limits (Starter / Pro / Pro+) checked server-side.
 - Staff roles control access.
 - Currency: LKR primary, USD conversion supported.
+- Project was originally built on Lovable: Supabase integration (including storage buckets) and env-based connection config already exist; env vars load only at server start, so preview crashes like "supabaseUrl is required" are resolved by a clean preview restart.
+- User expects work delivered as a running preview.
 
 ## Open questions & assumptions
 
 - Live guest test of the booking portal is pending.
 - Security/dependency cleanup is in progress and considered urgent.
 - Billing provider choice (Stripe vs PayHere) not yet finalized.
-- `.bolt/prompt` contains no authoritative user instructions beyond what's captured here.
+- Onboarding wizard welcome text still says "Kings Bay PMS" — needs renaming to "Palma PMS".
+- Next candidate features: guest emails, OTA sync, billing; awaiting user's pick.

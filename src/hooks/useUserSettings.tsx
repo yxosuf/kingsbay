@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { useTheme } from 'next-themes';
-import { applyPalette, DEFAULT_PALETTE, isPalette } from '@/lib/palettes';
+import { applyPalette, DEFAULT_PALETTE, getStoredPalette, isPalette } from '@/lib/palettes';
 
 export interface UserSettings {
   hidden_pages: string[];
@@ -41,10 +41,11 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user?.id) {
-      // Signed out: reset so one account's look never carries into the next login
+      // Signed out: reset data-affecting settings so one account never carries
+      // into the next login, but keep the last look on this device
       setSettings(DEFAULT_SETTINGS);
-      setTheme('light');
-      applyPalette(DEFAULT_PALETTE);
+      setTheme(getStoredTheme());
+      applyPalette(getStoredPalette());
       setLoading(false);
       return;
     }
@@ -123,4 +124,9 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
 
 export function useUserSettings() {
   return useContext(UserSettingsContext);
+}
+
+function getStoredTheme(): string {
+  const v = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+  return v === 'dark' || v === 'light' || v === 'system' ? v : 'light';
 }
