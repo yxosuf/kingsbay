@@ -1,5 +1,20 @@
 # Palma PMS — Master Todo
 
+## Current continuation — setup and dashboard fixes
+- [ ] Save completed/skipped onboarding per user and wait for loaded properties before offering setup
+- [ ] Restore dashboard suggestion fallback and distinguish rule tips from AI results
+- [ ] Run regression tests and verify setup persistence through refresh and sign-in
+
+## Saved next work (separate follow-up sprints)
+- [ ] Public homepage with sign-in/sign-up, accurate product details and SEO
+- [ ] Genuine 14-day trial and cost-based, feature-tier pricing; unlimited rooms and properties on every plan (final prices not agreed)
+- [ ] Internal staff/owner/manager chat isolated by company and property
+- [ ] Housekeeping "I Noticed" issue board visible to authorized owner/admin and manager
+- [ ] Smoother sidebar hover/pin animation; preserve the approved curved header
+- [ ] Notification quick panel: mark all as read/dismiss read without deleting full history
+- [ ] Audit owner portfolio access and property-scoped staff permissions
+- [ ] Security remediation stages: account cleanup, protected functions/RPCs, scoped room photos and signup sanitization (requires explicit security go-ahead)
+
 ## Agent integrations
 - [x] Protected read-only company property/room MCP tools and browser property read tool
 - [x] Consent and sign-in return checks, access regression tests, manifest extraction
@@ -47,7 +62,7 @@
 - [ ] /platform: customer list with owner emails and sync inbox addresses
 
 ## Phase 4 — Commercial
-- [ ] 14-day trial, subscriptions (Starter / Pro $29 / Pro+ $69 per villa/month)
+- [ ] 14-day trial, feature-based subscriptions (Starter / Pro / Pro+); unlimited rooms and properties, final prices pending cost review
 - [ ] Payment gateway (Stripe or PayHere tokens — never store card data)
 - [ ] Founder console: MRR, plan/status changes with reason + `platform_audit_logs`
 

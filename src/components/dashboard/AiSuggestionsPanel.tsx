@@ -54,8 +54,6 @@ export function AiSuggestionsPanel({ type, context, className }: AiSuggestionsPa
     );
   }
 
-  if (!suggestions.length) return null;
-
   const tips = suggestions.length
     ? suggestions
     : DEFAULT_TIPS[type].map((t, i) => ({ type: `tip_${i}`, ...t }));
@@ -66,10 +64,10 @@ export function AiSuggestionsPanel({ type, context, className }: AiSuggestionsPa
         <CardTitle className="text-sm flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
           AI Suggestions
-          {source === 'ai' && (
+          {suggestions.length > 0 && source === 'ai' && (
             <Badge variant="outline" className="text-[10px] ml-auto">AI</Badge>
           )}
-          {source === 'rules' && (
+          {(!suggestions.length || source === 'rules') && (
             <Badge variant="outline" className="text-[10px] ml-auto">Smart Rules</Badge>
           )}
         </CardTitle>

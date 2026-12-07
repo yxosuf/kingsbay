@@ -30,6 +30,7 @@ import { useProperty } from '@/hooks/useProperty';
 import { PropertyBadge } from '@/components/layout/PropertyBadge';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
+import { shouldOfferOnboarding } from '@/lib/onboarding';
 
 interface ActivityItem {
   id: string;
@@ -106,7 +107,7 @@ async function fetchExchangeRateData(propertyId: string | null): Promise<Exchang
 export default function Dashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { selectedProperty, showAllProperties } = useProperty();
+  const { selectedProperty, showAllProperties, properties, loading: propertiesLoading } = useProperty();
   const { canWrite, isAdmin } = useAuth();
   const { settings, loading: settingsLoading } = useUserSettings();
   const redirectChecked = useRef(false);
@@ -125,13 +126,13 @@ export default function Dashboard() {
 
   // Show onboarding wizard for admins who haven't completed it and have no properties
   useEffect(() => {
-    if (settingsLoading || !isAdmin) return;
-    if ((settings as any).onboarding_completed) return;
-    // Check if there are any properties
-    if (!selectedProperty && !showAllProperties) {
+    if (shouldOfferOnboarding({
+      isAdmin, settingsLoading, propertiesLoading,
+      completed: settings.onboarding_completed, propertyCount: properties.length,
+    })) {
       setShowOnboarding(true);
     }
-  }, [settingsLoading, isAdmin, selectedProperty, showAllProperties, settings]);
+  }, [settingsLoading, propertiesLoading, isAdmin, properties.length, settings.onboarding_completed]);
 
   // KPI data from database views
   const { data: kpiData, isPlaceholderData } = useDashboardKpi();

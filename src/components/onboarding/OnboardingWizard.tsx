@@ -143,15 +143,24 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
   };
 
   const handleComplete = async () => {
-    await saveSettings({ onboarding_completed: true } as any);
-    toast.success('Onboarding complete! Welcome to Palma PMS 🎉');
-    onOpenChange(false);
-    navigate('/');
+    setSaving(true);
+    try {
+      if (!await saveSettings({ onboarding_completed: true })) return;
+      toast.success('Onboarding complete! Welcome to Palma PMS 🎉');
+      onOpenChange(false);
+      navigate('/');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSkip = async () => {
-    await saveSettings({ onboarding_completed: true } as any);
-    onOpenChange(false);
+    setSaving(true);
+    try {
+      if (await saveSettings({ onboarding_completed: true })) onOpenChange(false);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const addRoom = () => {
@@ -293,7 +302,7 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
         </div>
 
         <DialogFooter className="flex-row justify-between gap-2">
-          <Button variant="ghost" size="sm" onClick={handleSkip}>
+          <Button variant="ghost" size="sm" onClick={handleSkip} disabled={saving}>
             Skip Setup
           </Button>
           <div className="flex gap-2">
@@ -321,7 +330,7 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
               </Button>
             )}
             {step === 3 && (
-              <Button onClick={handleComplete}>
+              <Button onClick={handleComplete} disabled={saving}>
                 Go to Dashboard <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             )}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
@@ -38,15 +38,22 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
   const [selectedProperty, setSelectedPropertyState] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [showAllProperties, setShowAllProperties] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const activeUserId = useRef(user?.id);
+  activeUserId.current = user?.id;
 
   const fetchProperties = async () => {
     if (!user) {
       setProperties([]);
       setSelectedPropertyState(null);
+      setShowAllProperties(false);
+      setLoadedUserId(null);
       setLoading(false);
       return;
     }
 
+    const requestUserId = user.id;
+    setLoading(true);
     try {
       const { data, error } = await supabase
         .from('properties')
@@ -55,9 +62,11 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         .order('name');
 
       if (error) throw error;
+      if (activeUserId.current !== requestUserId) return;
 
       const fetchedProperties = (data as Property[]) || [];
       setProperties(fetchedProperties);
+      setLoadedUserId(requestUserId);
 
       // Restore selected property from localStorage or select first one
       const savedPropertyId = localStorage.getItem(SELECTED_PROPERTY_KEY);
@@ -75,7 +84,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
       console.error('Error fetching properties:', error);
       toast.error('Failed to load properties');
     } finally {
-      setLoading(false);
+      if (activeUserId.current === requestUserId) setLoading(false);
     }
   };
 
@@ -101,7 +110,7 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
         properties,
         selectedProperty,
         setSelectedProperty,
-        loading,
+        loading: loading || authLoading || loadedUserId !== (user?.id ?? null),
         refetchProperties: fetchProperties,
         showAllProperties,
         setShowAllProperties,

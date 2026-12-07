@@ -16,3 +16,6 @@
 - Author remote tools only in `src/lib/mcp`, letting the Vite MCP plugin generate the function; require caller OAuth, active company membership, explicit property scope and existing RLS, with no privileged database client. Why: assistants must never bypass tenant isolation.
 - Browser tools live in the component owning the visible controls and use shared actions plus privacy-safe telemetry. Why: tools must match the current screen and permissions.
 - Validate local OAuth return paths at sign-in and preserve them through signup and verification resend. Why: consent must resume without enabling external redirects.
+
+## Staff onboarding
+- Persist setup completion in user settings and evaluate onboarding only after the current user's settings and property list load successfully. Why: startup races and stale account state must not reopen setup for established businesses.
