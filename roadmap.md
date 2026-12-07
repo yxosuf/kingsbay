@@ -1,9 +1,9 @@
 # Palma PMS — Master Todo
 
 ## Current continuation — setup and dashboard fixes
-- [ ] Save completed/skipped onboarding per user and wait for loaded properties before offering setup
-- [ ] Restore dashboard suggestion fallback and distinguish rule tips from AI results
-- [ ] Run regression tests and verify setup persistence through refresh and sign-in
+- [x] Save completed/skipped onboarding per user and wait for loaded properties before offering setup
+- [x] Restore dashboard suggestion fallback and distinguish rule tips from AI results
+- [x] Run regression tests and verify setup persistence through refresh and sign-in (139 tests passed; live test-company skip survived refresh and fresh sign-in)
 
 ## Saved next work (separate follow-up sprints)
 - [ ] Public homepage with sign-in/sign-up, accurate product details and SEO
