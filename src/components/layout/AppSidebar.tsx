@@ -84,6 +84,10 @@ export function AppSidebar() {
     }
   }, [isHovered, isMobile, setOpen, pinned, popoverOpen]);
 
+  useEffect(() => () => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+  }, []);
+
   const handleMouseEnter = () => {
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
@@ -148,18 +152,15 @@ export function AppSidebar() {
     >
       {/* Header with Logo */}
       <SidebarHeader className={cn(
-        "border-b border-sidebar-border",
-        collapsed && !isMobile ? "p-2 flex justify-center" : "p-4"
+        "border-b border-sidebar-border p-2 overflow-hidden"
       )}>
-        <div className={cn("flex items-center gap-3", collapsed && !isMobile && "justify-center")}>
+        <div className={"flex items-center gap-3 min-h-14 px-2"}>
           <div className={cn(
-            "shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground flex",
-            collapsed && !isMobile ? "h-8 w-8" : "h-10 w-10"
+            "shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground flex h-8 w-8"
           )}>
-            <Crown className={cn(collapsed && !isMobile ? "h-4 w-4" : "h-5 w-5")} />
+            <Crown className="h-4 w-4" />
           </div>
-          {(!collapsed || isMobile) && (
-            <div className="flex flex-col min-w-0">
+          <div className={cn("flex flex-col min-w-0 transition-opacity duration-200 motion-reduce:transition-none", collapsed && !isMobile && "opacity-0 pointer-events-none")} aria-hidden={collapsed && !isMobile}>
               <span className="font-semibold text-sidebar-foreground truncate">
                 Palma PMS
               </span>
@@ -167,7 +168,6 @@ export function AppSidebar() {
                 {selectedProperty?.name || 'Property Management'}
               </span>
             </div>
-          )}
         </div>
       </SidebarHeader>
 
@@ -187,15 +187,15 @@ export function AppSidebar() {
                       tooltip={item.title}
                       onClick={() => handleNavClick(item.url)}
                       className={cn(
-                        "cursor-pointer transition-all duration-150 relative",
+                        "cursor-pointer relative gap-3",
                         active && "font-semibold"
                       )}
                     >
                       {active && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-sidebar-ring" />
                       )}
-                      <item.icon className={cn("h-5 w-5", active && "text-sidebar-ring")} />
-                      <span className="text-base">{item.title}</span>
+                      <item.icon className={cn("h-5 w-8 shrink-0", active && "text-sidebar-ring")} />
+                      <span className="text-base whitespace-nowrap">{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
@@ -217,15 +217,15 @@ export function AppSidebar() {
                       tooltip={item.title}
                       onClick={() => handleNavClick(item.url)}
                       className={cn(
-                        "cursor-pointer transition-all duration-150 relative",
+                        "cursor-pointer relative gap-3",
                         active && "font-semibold"
                       )}
                     >
                       {active && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-sidebar-ring" />
                       )}
-                      <item.icon className={cn("h-5 w-5", active && "text-sidebar-ring")} />
-                      <span className="text-base">{item.title}</span>
+                      <item.icon className={cn("h-5 w-8 shrink-0", active && "text-sidebar-ring")} />
+                      <span className="text-base whitespace-nowrap">{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
@@ -240,20 +240,13 @@ export function AppSidebar() {
         <Separator className="mb-3 bg-sidebar-border" />
         <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
           <PopoverTrigger asChild>
-            <button
-              className={cn(
-                "flex items-center gap-3 px-1 w-full rounded-lg py-1.5 hover:bg-sidebar-accent transition-colors cursor-pointer",
-                collapsed && !isMobile && "justify-center px-0"
-              )}
-            >
+            <Button variant="ghost" aria-label="Account menu" className="flex items-center justify-start gap-3 px-1 w-full h-12 rounded-lg hover:bg-sidebar-accent overflow-hidden">
               <div className={cn(
-                "shrink-0 flex items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground text-xs font-semibold",
-                collapsed && !isMobile ? "h-8 w-8" : "h-9 w-9"
+                "shrink-0 flex items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground text-xs font-semibold h-8 w-8"
               )}>
                 {initials}
               </div>
-              {(!collapsed || isMobile) && (
-                <div className="flex-1 min-w-0 text-left">
+              <div className={cn("flex-1 min-w-0 text-left transition-opacity duration-200 motion-reduce:transition-none", collapsed && !isMobile && "opacity-0 pointer-events-none")} aria-hidden={collapsed && !isMobile}>
                   <p className="text-sm font-medium text-sidebar-foreground truncate">
                     {profile?.full_name || 'Staff Member'}
                   </p>
@@ -261,8 +254,7 @@ export function AppSidebar() {
                     {role?.replace('_', ' ') || 'No role'}
                   </p>
                 </div>
-              )}
-            </button>
+            </Button>
           </PopoverTrigger>
           <PopoverContent
             side="top"

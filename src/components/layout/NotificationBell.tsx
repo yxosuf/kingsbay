@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell, Info, AlertTriangle,
   CalendarDays, LogIn, Wrench, Wifi, Megaphone,
-  ChevronRight, BellRing, Settings2, FileStack,
+  ChevronRight, BellRing, Settings2, FileStack, CheckCheck, ListX,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { useProperty } from '@/hooks/useProperty';
 import { useAuth } from '@/hooks/useAuth';
 import { useBrowserNotifications } from '@/hooks/useBrowserNotifications';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
+import { useNotificationPanel } from '@/hooks/useNotificationPanel';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -99,8 +100,8 @@ function getActionLabel(actionType: string | null): string | null {
 
 export function NotificationBell() {
   const navigate = useNavigate();
-  const { selectedProperty, showAllProperties } = useProperty();
-  const { role } = useAuth();
+  const { selectedProperty, showAllProperties, loading: propertiesLoading } = useProperty();
+  const { role, user, canWrite } = useAuth();
   const { permission, requestPermission } = useBrowserNotifications();
   const { shouldShowNotification } = useNotificationPreferences();
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -108,8 +109,17 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const [showDigest, setShowDigest] = useState(false);
+  const [markingRead, setMarkingRead] = useState(false);
+  const scope = `${user?.id || ''}:${showAllProperties ? 'all' : selectedProperty?.id || 'none'}`;
+  const activeScope = useRef(scope);
+  activeScope.current = scope;
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const { panelItems, dismissRead } = useNotificationPanel(user?.id, showAllProperties ? 'all' : selectedProperty?.id || 'none');
+  const currentNotifications = loadedScope === scope ? notifications : [];
+  const panelNotifications = panelItems(currentNotifications);
 
   const fetchNotifications = useCallback(async () => {
+    if (!user || propertiesLoading || (!selectedProperty && !showAllProperties)) return;
     try {
       let query = supabase
         .from('notifications')
@@ -122,6 +132,7 @@ export function NotificationBell() {
       }
 
       const { data, error } = await query;
+      if (activeScope.current !== scope) return;
       if (error) throw error;
 
       setNotifications(
@@ -137,58 +148,33 @@ export function NotificationBell() {
           actions: n.actions || null,
         }))
       );
+      setLoadedScope(scope);
     } catch (error) {
+      if (activeScope.current !== scope) return;
       console.error('Error fetching notifications:', error);
       toast.error('Failed to load notifications');
     } finally {
-      setLoading(false);
+      if (activeScope.current === scope) setLoading(false);
     }
-  }, [selectedProperty, showAllProperties]);
+  }, [selectedProperty, showAllProperties, user, propertiesLoading, scope]);
 
-  useEffect(() => { fetchNotifications(); }, [fetchNotifications]);
+  useEffect(() => { setLoading(true); fetchNotifications(); }, [fetchNotifications]);
 
   // Realtime sync across devices
   useEffect(() => {
     const channel = supabase
       .channel('notifications-bell-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, (payload) => {
-        if (payload.eventType === 'INSERT') {
-          const n = payload.new as any;
-          setNotifications(prev => [{
-            ...n,
-            category: n.category || n.type || 'general',
-            priority: n.priority || 'medium',
-            target_roles: n.target_roles || null,
-            action_type: n.action_type || null,
-            action_entity_id: n.action_entity_id || null,
-            expires_at: n.expires_at || null,
-            image_url: n.image_url || null,
-            actions: n.actions || null,
-          }, ...prev].slice(0, 50));
-        } else if (payload.eventType === 'UPDATE') {
-          const updated = payload.new as any;
-          setNotifications(prev => prev.map(n => n.id === updated.id ? {
-            ...n,
-            ...updated,
-            category: updated.category || updated.type || 'general',
-            image_url: updated.image_url || null,
-            actions: updated.actions || null,
-          } : n));
-        } else if (payload.eventType === 'DELETE') {
-          const deleted = payload.old as any;
-          setNotifications(prev => prev.filter(n => n.id !== deleted.id));
-        }
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => { fetchNotifications(); })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [selectedProperty, showAllProperties]);
+  }, [fetchNotifications]);
 
   // Separate notifications into visible vs digest based on preferences
   const { visibleNotifications, digestNotifications } = useMemo(() => {
     const visible: Notification[] = [];
     const digest: Notification[] = [];
-    for (const n of notifications) {
+    for (const n of panelNotifications) {
       if (shouldShowNotification(n.category, n.priority)) {
         visible.push(n);
       } else {
@@ -196,7 +182,7 @@ export function NotificationBell() {
       }
     }
     return { visibleNotifications: visible, digestNotifications: digest };
-  }, [notifications, shouldShowNotification]);
+  }, [panelNotifications, shouldShowNotification]);
 
   const filtered = useMemo(() => {
     const source = showDigest ? digestNotifications : visibleNotifications;
@@ -216,9 +202,10 @@ export function NotificationBell() {
   const digestUnread = digestNotifications.filter(n => !n.is_read).length;
 
   const handleClick = async (notification: Notification) => {
-    if (!notification.is_read) {
-      await supabase.from('notifications').update({ is_read: true }).eq('id', notification.id);
-      setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n)));
+    if (!notification.is_read && canWrite) {
+      const { data, error } = await supabase.from('notifications').update({ is_read: true }).eq('id', notification.id).select('id');
+      if (error || !data?.length) { toast.error('Failed to mark notification as read'); return; }
+      if (activeScope.current === scope) setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n)));
     }
     if (notification.link) {
       setOpen(false);
@@ -235,15 +222,20 @@ export function NotificationBell() {
   };
 
   const handleMarkAllRead = async () => {
-    const unreadIds = notifications.filter((n) => !n.is_read).map((n) => n.id);
-    if (!unreadIds.length) return;
+    const unreadIds = currentNotifications.filter((n) => !n.is_read).map((n) => n.id);
+    if (!canWrite || !unreadIds.length || markingRead) return;
+    setMarkingRead(true);
     try {
-      const { error } = await supabase.from('notifications').update({ is_read: true }).in('id', unreadIds);
+      const { data, error } = await supabase.from('notifications').update({ is_read: true }).in('id', unreadIds).select('id');
       if (error) throw error;
-      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      if (data?.length !== unreadIds.length) throw new Error('Notification update incomplete');
+      if (activeScope.current !== scope) return;
+      setNotifications((prev) => prev.map((n) => unreadIds.includes(n.id) ? { ...n, is_read: true } : n));
       toast.success('All notifications marked as read');
     } catch {
       toast.error('Failed to mark notifications as read');
+    } finally {
+      setMarkingRead(false);
     }
   };
 
@@ -257,7 +249,7 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative h-8 w-8 sm:h-10 sm:w-10">
+        <Button aria-label="Open notifications" variant="ghost" size="icon" className="relative h-8 w-8 sm:h-10 sm:w-10">
           <Bell className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-medium text-destructive-foreground animate-pulse">
@@ -277,11 +269,6 @@ export function NotificationBell() {
                 Enable push
               </Button>
             )}
-            {unreadCount > 0 && (
-              <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs text-muted-foreground" onClick={handleMarkAllRead}>
-                Mark all read
-              </Button>
-            )}
             <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs text-muted-foreground" onClick={() => { setOpen(false); navigate('/notifications'); }}>
               View all
             </Button>
@@ -295,6 +282,19 @@ export function NotificationBell() {
               <Settings2 className="h-3.5 w-3.5 text-muted-foreground" />
             </Button>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1 px-3 pb-2">
+          {canWrite && (
+            <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs" disabled={markingRead || !currentNotifications.some(n => !n.is_read)} onClick={handleMarkAllRead}>
+              <CheckCheck className="h-3.5 w-3.5" />
+              Mark all as read
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs" disabled={!panelNotifications.some(n => n.is_read)} title="Hide read items on this device; full history stays in View all" onClick={() => dismissRead(currentNotifications)}>
+            <ListX className="h-3.5 w-3.5" />
+            Dismiss read
+          </Button>
         </div>
 
         {/* Digest toggle */}
@@ -357,7 +357,7 @@ export function NotificationBell() {
             <div className="p-8 text-center">
               <Bell className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
               <p className="text-sm text-muted-foreground">
-                {showDigest ? 'No digest items' : 'No notifications'}
+                {showDigest ? 'No digest items' : 'You’re all caught up'}
               </p>
             </div>
           ) : (

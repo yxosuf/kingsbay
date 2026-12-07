@@ -5,6 +5,11 @@
 - [x] Restore dashboard suggestion fallback and distinguish rule tips from AI results
 - [x] Run regression tests and verify setup persistence through refresh and sign-in (139 tests passed; live test-company skip survived refresh and fresh sign-in)
 
+## Current continuation — notification panel and sidebar
+- [ ] Add scoped, device-local dismiss-read control without deleting full notification history
+- [ ] Smooth sidebar expansion and labels while preserving the approved curved header
+- [ ] Run regression tests and verify signed-in panel/history and sidebar behavior
+
 ## Saved next work (separate follow-up sprints)
 - [ ] Public homepage with sign-in/sign-up, accurate product details and SEO
 - [ ] Genuine 14-day trial and cost-based, feature-tier pricing; unlimited rooms and properties on every plan (final prices not agreed)

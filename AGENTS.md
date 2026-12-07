@@ -19,3 +19,7 @@
 
 ## Staff onboarding
 - Persist setup completion in user settings and evaluate onboarding only after the current user's settings and property list load successfully. Why: startup races and stale account state must not reopen setup for established businesses.
+
+## Notification quick panel
+- Dismiss only read notification IDs in device storage keyed by user and property scope; never delete history from the bell. Why: clearing a quick panel must not erase the full notification record or affect another account.
+- Refresh the bell through its property-filtered query after realtime events and discard stale account/property responses. Why: events from a different selected property must not enter the visible panel.
