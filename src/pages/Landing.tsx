@@ -65,7 +65,7 @@ const PLANS = [
   },
 ];
 
-export function Landing() {
+export default function Landing() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
