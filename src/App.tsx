@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/hooks/useAuth";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { PropertyProvider } from "@/hooks/useProperty";
 import { UserSettingsProvider } from "@/hooks/useUserSettings";
 import { ThemeProvider } from "next-themes";
@@ -11,6 +11,7 @@ import { GuestPortalProvider } from "@/hooks/useGuestPortal";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 // Lazy-loaded pages for code splitting
+const Landing = lazy(() => import("./pages/Landing"));
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
 const OAuthConsent = lazy(() => import('./pages/OAuthConsent'));
@@ -60,6 +61,13 @@ function PageLoader() {
   );
 }
 
+// Visitors at "/" see the public landing page; signed-in staff see the dashboard.
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  return user ? <Index /> : <Landing />;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
@@ -72,7 +80,8 @@ const App = () => (
               <ErrorBoundary>
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
-                    <Route path="/" element={<Index />} />
+                    <Route path="/" element={<HomeRoute />} />
+                    <Route path="/dashboard" element={<Index />} />
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                     <Route path="/auth/reset-password" element={<ResetPassword />} />
