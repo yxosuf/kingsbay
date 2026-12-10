@@ -403,6 +403,7 @@ Deno.serve(async (req) => {
         .select('id')
         .eq('external_source', externalSource)
         .eq('external_booking_id', externalBookingId)
+        .eq('property_id', channel.property_id)
         .maybeSingle();
 
       const bookingData = {
@@ -433,7 +434,8 @@ Deno.serve(async (req) => {
             needs_review: needsReview,
             review_reason: reviewReason,
           })
-          .eq('id', existingBooking.id);
+          .eq('id', existingBooking.id)
+          .eq('property_id', channel.property_id);
 
         if (!updateError) {
           bookingsUpdated++;
