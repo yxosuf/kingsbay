@@ -86,7 +86,7 @@ export default function Landing() {
           </nav>
           <div className="flex items-center gap-2">
             {user ? (
-              <Button size="sm" onClick={() => go('/')}>
+              <Button size="sm" onClick={() => go('/dashboard')}>
                 Open Dashboard <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             ) : (
@@ -118,12 +118,14 @@ export default function Landing() {
                 and guests welcomed, not spreadsheets.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <Button size="lg" onClick={() => go('/auth')}>
-                  Start 14-Day Free Trial <ArrowRight className="h-4 w-4 ml-2" />
+                <Button size="lg" onClick={() => go(user ? '/dashboard' : '/auth')}>
+                  {user ? 'Open Dashboard' : 'Start 14-Day Free Trial'} <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
-                <Button size="lg" variant="outline" onClick={() => go('/auth')}>
-                  Sign In
-                </Button>
+                {!user && (
+                  <Button size="lg" variant="outline" onClick={() => go('/auth')}>
+                    Sign In
+                  </Button>
+                )}
               </div>
               <p className="mt-4 text-xs text-muted-foreground flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-success" />

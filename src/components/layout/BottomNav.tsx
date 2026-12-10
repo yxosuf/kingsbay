@@ -11,7 +11,7 @@ import { useState, useEffect } from 'react';
 import { useUserSettings } from '@/hooks/useUserSettings';
 
 const primaryTabs = [
-  { title: 'Dashboard', url: '/', icon: LayoutDashboard },
+  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
   { title: 'Availability', url: '/availability', icon: CalendarDays },
   { title: 'Bookings', url: '/bookings', icon: BookOpen },
   { title: 'New', url: '/bookings/new', icon: Plus, accent: true },
@@ -49,7 +49,7 @@ export function BottomNav() {
   }, [selectedProperty, showAllProperties]);
 
   const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
+    if (path === '/dashboard') return location.pathname === '/dashboard';
     return location.pathname.startsWith(path);
   };
 

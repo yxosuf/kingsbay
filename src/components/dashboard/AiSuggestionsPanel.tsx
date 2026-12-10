@@ -19,6 +19,12 @@ const ICONS: Record<string, typeof Sparkles> = {
   service: ShoppingBag,
 };
 
+const PANEL_TITLES: Record<AiSuggestionsPanelProps['type'], string> = {
+  room_allocation: 'AI Room Allocation',
+  occupancy_forecast: 'AI Occupancy & Pricing',
+  cross_sell: 'AI Guest Upsells',
+};
+
 const DEFAULT_TIPS: Record<AiSuggestionsPanelProps['type'], { name: string; reason: string }[]> = {
   room_allocation: [
     { name: 'Balance your room assignments', reason: 'Spread arrivals across room types so housekeeping has fewer turn-downs per floor each day.' },
@@ -63,7 +69,7 @@ export function AiSuggestionsPanel({ type, context, className }: AiSuggestionsPa
       <CardHeader className="pb-2 pt-3 px-4">
         <CardTitle className="text-sm flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
-          AI Suggestions
+          {PANEL_TITLES[type]}
           {suggestions.length > 0 && source === 'ai' && (
             <Badge variant="outline" className="text-[10px] ml-auto">AI</Badge>
           )}

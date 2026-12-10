@@ -30,6 +30,12 @@ describe('User setup persistence', () => {
     await waitFor(() => expect(next.result.current.loading).toBe(false));
     expect(next.result.current.settings.onboarding_completed).toBe(true);
   });
+  it('normalizes the legacy root default to the staff dashboard', async () => {
+    mocks.read.mockResolvedValue({ data: { default_landing_page: '/' }, error: null });
+    const view = renderHook(useUserSettings, { wrapper: UserSettingsProvider });
+    await waitFor(() => expect(view.result.current.loading).toBe(false));
+    expect(view.result.current.settings.default_landing_page).toBe('/dashboard');
+  });
   it('does not mark completion when saving fails', async () => {
     mocks.write.mockResolvedValue({ error: { message: 'Unavailable' } });
     const view = renderHook(useUserSettings, { wrapper: UserSettingsProvider });

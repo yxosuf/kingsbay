@@ -14,7 +14,7 @@ export function useKeyboardShortcuts() {
 
   const shortcuts: Shortcut[] = [
     { keys: 'N', label: 'New Booking', action: () => navigate('/bookings/new') },
-    { keys: 'G → D', label: 'Go to Dashboard', action: () => navigate('/') },
+    { keys: 'G → D', label: 'Go to Dashboard', action: () => navigate('/dashboard') },
     { keys: 'G → B', label: 'Go to Bookings', action: () => navigate('/bookings') },
     { keys: 'G → R', label: 'Go to Rooms', action: () => navigate('/rooms') },
     { keys: 'G → F', label: 'Go to Front Desk', action: () => navigate('/front-desk') },
@@ -41,7 +41,7 @@ export function useKeyboardShortcuts() {
         setPendingG(false);
         clearTimeout(gTimeout);
         switch (key) {
-          case 'd': navigate('/'); break;
+          case 'd': navigate('/dashboard'); break;
           case 'b': navigate('/bookings'); break;
           case 'r': navigate('/rooms'); break;
           case 'f': navigate('/front-desk'); break;

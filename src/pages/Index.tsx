@@ -118,7 +118,7 @@ export default function Dashboard() {
     if (!settingsLoading && !redirectChecked.current) {
       redirectChecked.current = true;
       const landing = settings.default_landing_page;
-      if (landing && landing !== '/') {
+      if (landing && landing !== '/' && landing !== '/dashboard') {
         navigate(landing, { replace: true });
       }
     }

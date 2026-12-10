@@ -34,7 +34,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useUserSettings } from '@/hooks/useUserSettings';
 
 const mainNavItems = [
-  { title: 'Dashboard', url: '/', icon: LayoutDashboard },
+  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
   { title: 'Front Desk', url: '/front-desk', icon: MonitorSmartphone },
   { title: 'New Booking', url: '/bookings/new', icon: CalendarPlus },
   { title: 'Bookings', url: '/bookings', icon: BookOpen },
@@ -102,7 +102,7 @@ export function AppSidebar() {
   };
 
   const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
+    if (path === '/dashboard') return location.pathname === '/dashboard';
     if (path === '/bookings') return location.pathname === '/bookings';
     return location.pathname.startsWith(path);
   };
@@ -154,13 +154,19 @@ export function AppSidebar() {
       <SidebarHeader className={cn(
         "border-b border-sidebar-border p-2 overflow-hidden"
       )}>
-        <div className={"flex items-center gap-3 min-h-14 px-2"}>
+        <div className={cn(
+          "flex items-center gap-3 min-h-14 px-2 transition-[gap,padding] duration-200 ease-sidebar motion-reduce:transition-none",
+          collapsed && !isMobile && "justify-center gap-0 px-0"
+        )}>
           <div className={cn(
             "shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground flex h-8 w-8"
           )}>
             <Crown className="h-4 w-4" />
           </div>
-          <div className={cn("flex flex-col min-w-0 transition-opacity duration-200 motion-reduce:transition-none", collapsed && !isMobile && "opacity-0 pointer-events-none")} aria-hidden={collapsed && !isMobile}>
+          <div className={cn(
+            "flex flex-col min-w-0 max-w-40 overflow-hidden transition-[opacity,max-width] duration-200 ease-sidebar motion-reduce:transition-none",
+            collapsed && !isMobile && "max-w-0 opacity-0 pointer-events-none"
+          )} aria-hidden={collapsed && !isMobile}>
               <span className="font-semibold text-sidebar-foreground truncate">
                 Palma PMS
               </span>
@@ -194,7 +200,7 @@ export function AppSidebar() {
                       {active && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-sidebar-ring" />
                       )}
-                      <item.icon className={cn("h-5 w-8 shrink-0", active && "text-sidebar-ring")} />
+                      <item.icon className={cn("!h-5 !w-5 shrink-0", active && "text-sidebar-ring")} />
                       <span className="text-base whitespace-nowrap">{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -224,7 +230,7 @@ export function AppSidebar() {
                       {active && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-sidebar-ring" />
                       )}
-                      <item.icon className={cn("h-5 w-8 shrink-0", active && "text-sidebar-ring")} />
+                      <item.icon className={cn("!h-5 !w-5 shrink-0", active && "text-sidebar-ring")} />
                       <span className="text-base whitespace-nowrap">{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -240,13 +246,19 @@ export function AppSidebar() {
         <Separator className="mb-3 bg-sidebar-border" />
         <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" aria-label="Account menu" className="flex items-center justify-start gap-3 px-1 w-full h-12 rounded-lg hover:bg-sidebar-accent overflow-hidden">
+            <Button variant="ghost" aria-label="Account menu" className={cn(
+              "flex items-center justify-start gap-3 px-1 w-full h-12 rounded-lg hover:bg-sidebar-accent overflow-hidden transition-[gap,padding] duration-200 ease-sidebar motion-reduce:transition-none",
+              collapsed && !isMobile && "justify-center gap-0 px-0"
+            )}>
               <div className={cn(
                 "shrink-0 flex items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground text-xs font-semibold h-8 w-8"
               )}>
                 {initials}
               </div>
-              <div className={cn("flex-1 min-w-0 text-left transition-opacity duration-200 motion-reduce:transition-none", collapsed && !isMobile && "opacity-0 pointer-events-none")} aria-hidden={collapsed && !isMobile}>
+              <div className={cn(
+                "flex-1 min-w-0 max-w-40 overflow-hidden text-left transition-[opacity,max-width] duration-200 ease-sidebar motion-reduce:transition-none",
+                collapsed && !isMobile && "max-w-0 opacity-0 pointer-events-none"
+              )} aria-hidden={collapsed && !isMobile}>
                   <p className="text-sm font-medium text-sidebar-foreground truncate">
                     {profile?.full_name || 'Staff Member'}
                   </p>

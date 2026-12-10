@@ -148,7 +148,7 @@ export function OnboardingWizard({ open, onOpenChange }: OnboardingWizardProps) 
       if (!await saveSettings({ onboarding_completed: true })) return;
       toast.success('Onboarding complete! Welcome to Palma PMS 🎉');
       onOpenChange(false);
-      navigate('/');
+      navigate('/dashboard');
     } finally {
       setSaving(false);
     }

@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { PropertyProvider } from "@/hooks/useProperty";
 import { UserSettingsProvider } from "@/hooks/useUserSettings";
@@ -61,11 +61,11 @@ function PageLoader() {
   );
 }
 
-// Visitors at "/" see the public landing page; signed-in staff see the dashboard.
-function HomeRoute() {
+// Visitors at "/" see the public landing page; signed-in staff go to the dashboard.
+export function HomeRoute() {
   const { user, loading } = useAuth();
   if (loading) return <PageLoader />;
-  return user ? <Index /> : <Landing />;
+  return user ? <Navigate to="/dashboard" replace /> : <Landing />;
 }
 
 const App = () => (

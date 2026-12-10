@@ -686,7 +686,7 @@ export default function Settings() {
       {/* Header */}
       <div className="sticky top-0 z-50 bg-background border-b">
         <div className="flex items-center gap-4 p-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
+          <Button variant="ghost" size="icon" onClick={() => navigate('/dashboard')}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-semibold">Settings</h1>

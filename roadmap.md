@@ -10,13 +10,18 @@
 - [ ] Smooth sidebar expansion and labels while preserving the approved curved header
 - [ ] Run regression tests and verify signed-in panel/history and sidebar behavior
 
+## Current continuation — homepage flow and sidebar alignment
+- [x] Keep logged-out visitors on `/` and redirect saved staff sessions to `/dashboard`
+- [x] Point every staff dashboard link, shortcut and default-page setting to `/dashboard`
+- [x] Center square sidebar icons, logo and profile control while preserving 200ms motion
+- [x] Distinguish occupancy/pricing and guest-upsell AI panels with clear titles
+- [x] Run 146 regression tests and verify both browser flows; collapsed icon, logo and profile centers measured at 0px offset
+
 ## Saved next work (separate follow-up sprints)
-- [ ] Public homepage with sign-in/sign-up, accurate product details and SEO
+- [x] Public homepage with sign-in/sign-up, accurate product details and SEO
 - [ ] Genuine 14-day trial and cost-based, feature-tier pricing; unlimited rooms and properties on every plan (final prices not agreed)
 - [ ] Internal staff/owner/manager chat isolated by company and property
 - [ ] Housekeeping "I Noticed" issue board visible to authorized owner/admin and manager
-- [ ] Smoother sidebar hover/pin animation; preserve the approved curved header
-- [ ] Notification quick panel: mark all as read/dismiss read without deleting full history
 - [ ] Audit owner portfolio access and property-scoped staff permissions
 - [ ] Security remediation stages: account cleanup, protected functions/RPCs, scoped room photos and signup sanitization (requires explicit security go-ahead)
 
@@ -74,4 +79,5 @@
 ## Marketing
 - [x] 22s motion-graphics promo video
 - [ ] Fix video: "coming soon" on plans, real web address, vertical Reels version
-- [ ] Landing page, Meta/Google ads, SEO
+- [x] Landing page and homepage SEO
+- [ ] Meta/Google ads

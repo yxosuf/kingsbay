@@ -24,7 +24,7 @@ const TOGGLEABLE_PAGES = [
 ];
 
 const LANDING_PAGE_OPTIONS = [
-  { value: '/', label: 'Dashboard' },
+  { value: '/dashboard', label: 'Dashboard' },
   { value: '/front-desk', label: 'Front Desk' },
   { value: '/bookings', label: 'Bookings' },
   { value: '/availability', label: 'Availability Calendar' },

@@ -16,7 +16,7 @@ export interface UserSettings {
 
 const DEFAULT_SETTINGS: UserSettings = {
   hidden_pages: [],
-  default_landing_page: '/',
+  default_landing_page: '/dashboard',
   theme: 'light',
   palette: DEFAULT_PALETTE,
   favorite_settings: [],
@@ -75,7 +75,9 @@ export function UserSettingsProvider({ children }: { children: ReactNode }) {
       } else if (data) {
         const s: UserSettings = {
           hidden_pages: Array.isArray(data.hidden_pages) ? (data.hidden_pages as string[]) : [],
-          default_landing_page: data.default_landing_page || '/',
+          default_landing_page: !data.default_landing_page || data.default_landing_page === '/'
+            ? '/dashboard'
+            : data.default_landing_page,
           theme: data.theme || 'light',
           palette: isPalette(data.palette) ? data.palette : DEFAULT_PALETTE,
           favorite_settings: Array.isArray(data.favorite_settings) ? (data.favorite_settings as string[]) : [],
